@@ -60,8 +60,14 @@ func hoverLoop(stop <-chan struct{}) {
 			} else if !isWindow(hwnd) || hwnd == ballHwnd {
 				hwnd = getForegroundWindow()
 			}
+			// Ignore transient popups, tool windows, screenshot overlays and
+			// untitled flyouts; do not fall back to the foreground window when
+			// the cursor is over such an overlay.
+			if !isLockableWindow(hwnd) {
+				hwnd = 0
+			}
 			hot := false
-			if isWindow(hwnd) && hwnd != ballHwnd && !isDesktopWindow(hwnd) {
+			if hwnd != 0 {
 				var r Rect
 				if getWindowRect(hwnd, &r) {
 					inner := int32(math.Round(hotZoneInner * dpiScale))
@@ -73,7 +79,7 @@ func hoverLoop(stop <-chan struct{}) {
 			// The capsule sits just outside the target's right edge. Crossing the
 			// small gap toward it can hit another window; keep the ball alive so it
 			// never fades out under the cursor before it can be clicked.
-			if !hot && isWindow(lastTarget) && isWindowVisible(ballHwnd) {
+			if !hot && isLockableWindow(lastTarget) && isWindowVisible(ballHwnd) {
 				var br Rect
 				if getWindowRect(ballHwnd, &br) {
 					pad := int32(math.Round(24 * dpiScale))

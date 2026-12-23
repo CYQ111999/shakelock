@@ -35,5 +35,6 @@
 - [x] README 首屏与文末、CSDN 稿件、本文档均含 Star 引导
 - [x] 宣传文档不点名其他产品
 - [x] 桌面误弹锁球已修复（排除桌面外壳窗口）
+- [x] 浮层/截图界面过滤（排除工具窗、无标题弹层、点击穿透遮罩、ScreenClippingHost/Snipping Tool/Snipaste）
 - [x] 常驻自启：`autostart/install.ps1` 注册登录自启 + 5 分钟看门狗，托盘退出写标记避免被复活
 - [ ] CSDN 每日任务按排期发布该稿

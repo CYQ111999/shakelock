@@ -184,6 +184,7 @@ var (
 	procIsWindow               = user32.NewProc("IsWindow")
 	procIsWindowVisible        = user32.NewProc("IsWindowVisible")
 	procGetClassNameW          = user32.NewProc("GetClassNameW")
+	procGetWindowTextW         = user32.NewProc("GetWindowTextW")
 	procGetDesktopWindow       = user32.NewProc("GetDesktopWindow")
 	procGetWindowLongPtrW      = user32.NewProc("GetWindowLongPtrW")
 	procSetWindowPos           = user32.NewProc("SetWindowPos")
@@ -327,6 +328,15 @@ func getClassName(hwnd syscall.Handle) string {
 	}
 	var buf [256]uint16
 	n, _, _ := procGetClassNameW.Call(uintptr(hwnd), uintptr(unsafe.Pointer(&buf[0])), uintptr(len(buf)))
+	return syscall.UTF16ToString(buf[:int(n)])
+}
+
+func getWindowText(hwnd syscall.Handle) string {
+	if hwnd == 0 {
+		return ""
+	}
+	var buf [512]uint16
+	n, _, _ := procGetWindowTextW.Call(uintptr(hwnd), uintptr(unsafe.Pointer(&buf[0])), uintptr(len(buf)))
 	return syscall.UTF16ToString(buf[:int(n)])
 }
 

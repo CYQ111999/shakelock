@@ -41,7 +41,7 @@ Most fixes make you do extra work: memorize a hotkey, dig through a tray menu, o
 
 - **No hotkey to memorize, no tray ritual.** The control appears at the exact edge your cursor is already approaching, only when you need it.
 - **Works on fullscreen, maximized, and multi-monitor windows.** When a window reaches the physical screen edge, the capsule automatically flips inside the edge so it stays reachable.
-- **Never gets in your way.** Right-click hides it for the moment; it re-arms when you leave the hot zone. Only the tray menu can exit the program.
+- **Never gets in your way.** Only real content windows get a capsule — transient flyouts, tool windows, screenshot overlays, and the desktop are ignored. Right-click hides it for the moment; it re-arms when you leave the hot zone. Only the tray menu can exit the program.
 - **One tiny file you can audit.** ~2.5 MB portable exe, Go standard library + Win32 API, no installer, no registry, no background service, no network calls, MIT licensed.
 
 ![Side-by-side close-up of the unlocked white open lock and the locked amber closed lock](docs/lock-closeup.png)
@@ -81,7 +81,7 @@ To remove auto-start: `powershell -ExecutionPolicy Bypass -File .\autostart\unin
 - **Correct Win32 contracts**: `pblend` passed as `BLENDFUNCTION*` (not by value); `runtime.LockOSThread()` keeps the message loop on the OS thread that created the window; `MSG` padded to 48 bytes on x64 with compile-time size assertions.
 - **Live state**: on click, ShakeLock reads the target's real `WS_EX_TOPMOST` bit so external tools can't desync the icon.
 - **DPI & multi-monitor**: `SetProcessDPIAware()` + `GetDpiForSystem()` scale the hot zone and capsule by `dpi/96`; placement is clamped to the virtual desktop, and the capsule flips inside a fullscreen window's right edge.
-- **Desktop exclusion**: desktop shell windows are ignored, so the lock never appears on an empty desktop.
+- **Window filtering**: `filter.go` excludes the desktop shell, tool/non-activating/click-through overlays, screenshot UIs (`ScreenClippingHost`, Snipping Tool, Snipaste), untitled popups, and tiny windows, so the capsule only appears on windows that are actually worth pinning.
 - **Auditable by default**: `debug.go` is off unless `SHAKELOCK_DEBUG=1` is set; optional `_debug.log` is written beside the exe.
 
 ## Tunable parameters
@@ -120,8 +120,8 @@ By design: move the cursor out of the right-edge hot zone, then approach again t
 **Does it work with high DPI or multiple monitors?**
 Yes. Hot zone and capsule scale with system DPI, positioning is clamped to the virtual desktop, and fullscreen windows get an inside-edge capsule.
 
-**Does it show up on the desktop?**
-No. Desktop shell windows are explicitly excluded.
+**Does it show up on the desktop, screenshot overlays, or popups?**
+No. The desktop shell, screenshot interfaces (Win+Shift+S, Snipping Tool, Snipaste), tool windows, click-through overlays, and untitled flyouts are all excluded — the capsule only appears on real content windows you might want to pin.
 
 **Does it phone home or collect data?**
 No. It uses only Win32 APIs locally; there is no network code in the project.
