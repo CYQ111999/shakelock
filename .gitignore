@@ -1,0 +1,17 @@
+# Go build cache / workspace (kept on D: during development)
+.gocache/
+.gopath/
+
+# Build artifacts & backups
+ShakeLock.exe
+*.exe~
+
+# Debug logs & temporary files
+_debug.log
+_shot.png
+_icon256.png
+preview_*.png
+preview_test.go
+
+# Release archives
+dist/
