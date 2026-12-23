@@ -183,6 +183,8 @@ var (
 	procGetWindowRect          = user32.NewProc("GetWindowRect")
 	procIsWindow               = user32.NewProc("IsWindow")
 	procIsWindowVisible        = user32.NewProc("IsWindowVisible")
+	procGetClassNameW          = user32.NewProc("GetClassNameW")
+	procGetDesktopWindow       = user32.NewProc("GetDesktopWindow")
 	procGetWindowLongPtrW      = user32.NewProc("GetWindowLongPtrW")
 	procSetWindowPos           = user32.NewProc("SetWindowPos")
 	procGetSystemMetrics       = user32.NewProc("GetSystemMetrics")
@@ -317,6 +319,32 @@ func isWindowVisible(hwnd syscall.Handle) bool {
 	}
 	r, _, _ := procIsWindowVisible.Call(uintptr(hwnd))
 	return r != 0
+}
+
+func getClassName(hwnd syscall.Handle) string {
+	if hwnd == 0 {
+		return ""
+	}
+	var buf [256]uint16
+	n, _, _ := procGetClassNameW.Call(uintptr(hwnd), uintptr(unsafe.Pointer(&buf[0])), uintptr(len(buf)))
+	return syscall.UTF16ToString(buf[:int(n)])
+}
+
+// isDesktopWindow covers the desktop shell windows whose rect spans the whole
+// screen; pinning them is meaningless and would make the lock appear on the desktop.
+func isDesktopWindow(hwnd syscall.Handle) bool {
+	if hwnd == 0 {
+		return false
+	}
+	r, _, _ := procGetDesktopWindow.Call()
+	if syscall.Handle(r) == hwnd {
+		return true
+	}
+	switch getClassName(hwnd) {
+	case "Progman", "WorkerW", "SHELLDLL_DefView":
+		return true
+	}
+	return false
 }
 
 func setWindowPos(hwnd, insertAfter syscall.Handle, x, y int32, flags uint32) bool {

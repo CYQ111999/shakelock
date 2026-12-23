@@ -1,6 +1,6 @@
 # ShakeLock
 
-**Move your mouse near a window's right edge. Click the lock. That window stays on top.**
+**Your fullscreen video should not lose to an AI agent's popup.**
 
 [![Windows 10/11](https://img.shields.io/badge/Windows-10%2F11-0078D4?logo=windows&logoColor=white)](https://www.microsoft.com/windows)
 [![Go 1.25+](https://img.shields.io/badge/Go-1.25%2B-00ADD8?logo=go&logoColor=white)](https://go.dev)
@@ -8,44 +8,41 @@
 [![Release](https://img.shields.io/badge/Release-v1.0.0-brightgreen)](../../releases/latest)
 [![Zero dependencies](https://img.shields.io/badge/dependencies-0-blueviolet)](#from-source)
 
-![ShakeLock live demo: hover the right edge, a frosted lock button fades in, click to pin the window](docs/demo.gif)
+[![ShakeLock fullscreen demo: an AI task window steals focus, the right-edge lock capsule fades in, one click pins the video back on top](docs/demo.gif)](docs/demo.mp4)
 
-[Watch HD video (MP4)](docs/demo.mp4) · [Download portable exe](../../releases/latest)
+[▶ Watch HD video](docs/demo.mp4) · [⬇ Download portable exe](../../releases/latest) · [★ Star CYQ111999/shakelock](https://github.com/CYQ111999/shakelock)
 
 ---
 
-Watching a video while an AI agent, chat app, or notification keeps stealing the foreground? Most pinning tools ask you to memorize a hotkey or drag a pin from the tray. **ShakeLock removes that step**: the control appears where your cursor already is, only when you need it, and disappears when you don't.
+## The problem
 
-No installer. No account. No background service. One 2.5 MB Windows executable built from the Go standard library and Win32 API alone.
+You are watching a fullscreen video, reading a doc, or reviewing code. Then your AI agent, automation script, build watcher, or chat app opens a window — and it takes the foreground. Your screen is interrupted, again, and you have to click back and forth to restore what you were looking at.
 
-## See it in action
+Most fixes make you do extra work: memorize a hotkey, dig through a tray menu, or keep a separate tool running just to manage window order. None of that fits a moment when you are already deep in focus.
 
-![A pinned video player stays above a new notification, with the amber lock button on its right edge](docs/hero.png)
+## The one-gesture fix
+
+**Move your cursor near the right edge of the window. Click the lock. That window stays on top.**
+
+![Fullscreen video pinned above an AI automation window, with the amber closed lock on its right edge](docs/hero.png)
 
 | Step | What happens |
 |---|---|
-| 1. Hover near a window's right edge | A 36×72 frosted capsule fades in (220 ms fade + 8 px slide) |
-| 2. Left-click the lock | The target window gets `HWND_TOPMOST`; the icon closes and turns amber |
-| 3. Right-click the lock | **Temporarily dismiss** it so it never blocks a click — move out and back in to summon it again |
-| 4. Leave the hot zone | The capsule fades out (200 ms) |
-| 5. Exit | Right-click the tray icon → **Exit ShakeLock** |
+| 1. An automation window pops up | It covers your fullscreen video — the interruption you want to stop |
+| 2. Move near the window's right edge | A frosted 36×72 lock capsule fades in (220 ms fade + 8 px slide) at the edge, not across your content |
+| 3. Left-click the lock | The window gets `HWND_TOPMOST`; the shackle closes and turns amber. Background windows can no longer cover it |
+| 4. Right-click the lock | **Temporarily dismiss** it so it never blocks a click — move out and back in to summon it again |
+| 5. Leave the hot zone | The capsule fades out (200 ms) |
+| 6. Exit | Right-click the tray icon → **Exit ShakeLock** |
 
-![Unlocked state: white open-shackle lock before pinning](docs/unlocked.png)
+![Before pinning: the AI automation window covers the fullscreen video and the lock is open](docs/unlocked.png)
 
-## Why ShakeLock
+### Why this feels different
 
-| | **ShakeLock** | DeskPins | WindowTop | PowerToys (Always on Top) |
-|---|---|---|---|---|
-| Trigger | Hover right edge → click lock | Tray pin → click window | Hotkey / toolbar | `Win+Ctrl+T` |
-| Visual feedback | Lock icon on the window edge | Pin overlay | Toolbar / overlay | Toast |
-| Portable single exe | ✅ ~2.5 MB | ✅ ~1 MB | Installer | Full suite installer |
-| Runtime dependencies | None (Go stdlib + Win32) | VC++ runtime / .NET | .NET | .NET + installer |
-| Source license | MIT, fully auditable | Original unmaintained | NOASSERTION | MIT |
-| DPI & multi-monitor | ✅ DPI-aware, virtual-desktop clamped | Partial | ✅ | ✅ |
-
-DeskPins is a classic, but its original codebase has been unmaintained for years. WindowTop and PowerToys are capable suites — if you already use them, great. ShakeLock is for people who want **one gesture, zero configuration, and a tiny binary they can read from top to bottom**.
-
-### Lock states at a glance
+- **No hotkey to memorize, no tray ritual.** The control appears at the exact edge your cursor is already approaching, only when you need it.
+- **Works on fullscreen, maximized, and multi-monitor windows.** When a window reaches the physical screen edge, the capsule automatically flips inside the edge so it stays reachable.
+- **Never gets in your way.** Right-click hides it for the moment; it re-arms when you leave the hot zone. Only the tray menu can exit the program.
+- **One tiny file you can audit.** ~2.5 MB portable exe, Go standard library + Win32 API, no installer, no registry, no background service, no network calls, MIT licensed.
 
 ![Side-by-side close-up of the unlocked white open lock and the locked amber closed lock](docs/lock-closeup.png)
 
@@ -53,17 +50,19 @@ DeskPins is a classic, but its original codebase has been unmaintained for years
 
 1. Download [`ShakeLock-v1.0.0-win-x64.zip`](../../releases/latest) (1.55 MB) and extract `ShakeLock.exe`.
 2. Double-click it. A custom lock icon appears in the system tray.
-3. Move your cursor to the **right edge (120 px inside / 90 px outside)** of any window.
-4. Left-click to pin/unpin. Right-click the capsule to hide it temporarily. Right-click the tray icon to exit.
+3. Watch a fullscreen video — or let your AI agent open a window.
+4. Move your cursor to the **right edge (120 px inside / 90 px outside, DPI-scaled)** of the window you want to protect.
+5. Left-click to pin/unpin. Right-click the capsule to hide it temporarily. Right-click the tray icon to exit.
 
-Runs without administrator privileges, writes nothing to the registry or `C:\`, and leaves no background service.
+No administrator privileges. Writes nothing to the registry or `C:\`.
 
 ## Design details
 
-- **Layered window rendering**: `WS_EX_LAYERED` + `UpdateLayeredWindow` with a 32-bpp premultiplied BGRA DIB; capsule and lock icon drawn with 2×2 supersigned-distance anti-aliasing.
+- **Layered window rendering**: `WS_EX_LAYERED` + `UpdateLayeredWindow` with a 32-bpp premultiplied BGRA DIB; capsule and lock icon drawn with 2×2 supersampled distance-field anti-aliasing.
 - **Correct Win32 contracts**: `pblend` passed as `BLENDFUNCTION*` (not by value); `runtime.LockOSThread()` keeps the message loop on the OS thread that created the window; `MSG` padded to 48 bytes on x64 with compile-time size assertions.
 - **Live state**: on click, ShakeLock reads the target's real `WS_EX_TOPMOST` bit so external tools can't desync the icon.
-- **DPI & multi-monitor**: `SetProcessDPIAware()` + `GetDpiForSystem()` scale the hot zone and capsule by `dpi/96`; placement is clamped to the virtual desktop.
+- **DPI & multi-monitor**: `SetProcessDPIAware()` + `GetDpiForSystem()` scale the hot zone and capsule by `dpi/96`; placement is clamped to the virtual desktop, and the capsule flips inside a fullscreen window's right edge.
+- **Desktop exclusion**: desktop shell windows are ignored, so the lock never appears on an empty desktop.
 - **Auditable by default**: `debug.go` is off unless `SHAKELOCK_DEBUG=1` is set; optional `_debug.log` is written beside the exe.
 
 ## Tunable parameters
@@ -86,7 +85,7 @@ go build -o ShakeLock.exe .
 GOOS=windows GOARCH=amd64 go build -o ShakeLock.exe .
 ```
 
-Requires Go 1.25+, Windows x64. No third-party packages, no cgo. Regenerate the icon with `python make_icon.py`; regenerate the demo with `python make_hero_demo.py`.
+Requires Go 1.25+, Windows x64. No third-party packages, no cgo. Regenerate the icon with `python make_icon.py`; regenerate the fullscreen demo with `python make_hero_demo.py`.
 
 ## FAQ
 
@@ -100,7 +99,10 @@ It stays visible while you're inside the hot zone so you can click it. Move away
 By design: move the cursor out of the right-edge hot zone, then approach again to re-arm it. This prevents the button from popping straight back over the window you were trying to click.
 
 **Does it work with high DPI or multiple monitors?**
-Yes. Hot zone and capsule scale with system DPI, and positioning is clamped to the virtual desktop across monitors.
+Yes. Hot zone and capsule scale with system DPI, positioning is clamped to the virtual desktop, and fullscreen windows get an inside-edge capsule.
+
+**Does it show up on the desktop?**
+No. Desktop shell windows are explicitly excluded.
 
 **Does it phone home or collect data?**
 No. It uses only Win32 APIs locally; there is no network code in the project.
@@ -115,4 +117,4 @@ Issues and PRs are welcome — especially bug reports with Windows version, DPI 
 
 ---
 
-If ShakeLock saved you one stolen focus, give it a ★.
+If ShakeLock saved you one uninterrupted video, **[give it a ★ Star](https://github.com/CYQ111999/shakelock)** — it helps other people find it.

@@ -241,6 +241,9 @@ func showBallForTarget(hwnd syscall.Handle) {
 	if dismissed || now < dismissUntil {
 		return
 	}
+	if isDesktopWindow(hwnd) {
+		return
+	}
 	var r Rect
 	if !getWindowRect(hwnd, &r) {
 		return

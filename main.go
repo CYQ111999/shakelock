@@ -54,11 +54,14 @@ func hoverLoop(stop <-chan struct{}) {
 				continue
 			}
 			hwnd := getAncestor(hit, GA_ROOT)
-			if !isWindow(hwnd) || hwnd == ballHwnd {
+			if isDesktopWindow(hit) || isDesktopWindow(hwnd) {
+				// Never summon the lock on the desktop shell itself.
+				hwnd = 0
+			} else if !isWindow(hwnd) || hwnd == ballHwnd {
 				hwnd = getForegroundWindow()
 			}
 			hot := false
-			if isWindow(hwnd) && hwnd != ballHwnd {
+			if isWindow(hwnd) && hwnd != ballHwnd && !isDesktopWindow(hwnd) {
 				var r Rect
 				if getWindowRect(hwnd, &r) {
 					inner := int32(math.Round(hotZoneInner * dpiScale))

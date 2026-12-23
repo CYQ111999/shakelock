@@ -1,7 +1,10 @@
-"""Capture real ShakeLock interaction frames and encode hero visuals.
+"""Capture real ShakeLock interaction frames on a FULLSCREEN video window.
 
-Creates a clean demo scene (a mock video window + a notification window) above the
-desktop, then drives the real ShakeLock.exe via real mouse movement/clicks.
+The scene shows the core pain point: an AI automation task opens a window that
+steals the foreground over a fullscreen video. Moving the cursor near the right
+edge summons the real ShakeLock capsule; one left-click pins the fullscreen
+video back above the intruder; right-click temporarily dismisses the capsule.
+
 Outputs docs/demo.mp4, docs/demo.gif, docs/hero.png, docs/unlocked.png,
 docs/lock-closeup.png. Requires Pillow and imageio-ffmpeg (D:\\workbuddy工作文档\\_pylibs).
 """
@@ -116,12 +119,15 @@ u.PeekMessageW.argtypes = [ctypes.POINTER(MSG), wintypes.HWND, wintypes.UINT,
 u.TranslateMessage.argtypes = [ctypes.POINTER(MSG)]
 u.DispatchMessageW.argtypes = [ctypes.POINTER(MSG)]
 
-# --- geometry (physical pixels, 3200x2000 @200% DPI) ---
-CROP = (368, 345, 2304, 1296)  # 16:9 region containing demo window + lock ball
-VIDEO = (520, 430, 1760, 990)  # x, y, w, h  -> right=2280, center_y=925
-POPUP = (1800, 980, 760, 420)  # notification: partly overlaps video, partly visible
-BALL_X, BALL_Y, BALL_W, BALL_H = 2296, 853, 72, 144
+# --- geometry (physical pixels, 3200x2000 @200% DPI, fullscreen video) ---
+CROP = (0, 200, 3200, 1800)        # exact 16:9 fullscreen view incl. playback controls
+VIDEO = (0, 0, 3200, 2000)         # true fullscreen video window
+POPUP = (960, 560, 1120, 660)      # AI automation task window: covers video, not the right hot zone
+# For a fullscreen window ShakeLock clamps the capsule INSIDE the right edge:
+# x = r.Right - ballW - gap = 3200 - 72 - 16 = 3112, y = (0+2000)/2 - 72 = 928
+BALL_X, BALL_Y, BALL_W, BALL_H = 3112, 928, 72, 144
 BALL_CENTER = (BALL_X + BALL_W // 2, BALL_Y + BALL_H // 2)
+HOT_X = 3040                       # inside right-edge hot zone (>= 2960 at 200% DPI)
 
 HWND_TOPMOST = ctypes.c_void_p(-1).value
 HWND_NOTOPMOST = ctypes.c_void_p(-2).value
@@ -133,6 +139,12 @@ pm = 0
 
 def rgb(r, g_, b):
     return r | (g_ << 8) | (b << 16)
+
+def rect(dc, x, y, w, h, color):
+    br = g.CreateSolidBrush(color)
+    rc = RECT(x, y, x + w, y + h)
+    u.FillRect(dc, ctypes.byref(rc), br)
+    g.DeleteObject(br)
 
 def text(dc, s, x, y, w, h, size, color, bold=False, align=0):
     font = g.CreateFontW(-int(size), 0, 0, 0, 700 if bold else 400, 0, 0, 0,
@@ -148,89 +160,75 @@ def text(dc, s, x, y, w, h, size, color, bold=False, align=0):
 def paint_backdrop(hwnd):
     ps = PAINTSTRUCT()
     dc = u.BeginPaint(hwnd, ctypes.byref(ps))
-    br = g.CreateSolidBrush(rgb(13, 16, 28))
-    u.FillRect(dc, ctypes.byref(ps.rcPaint), br)
-    g.DeleteObject(br)
-    # subtle accent glows
-    for cx, cy, rad, clr in [(480, 380, 420, rgb(24, 34, 62)), (2860, 1580, 500, rgb(28, 26, 58))]:
-        br = g.CreateSolidBrush(clr)
-        old = g.SelectObject(dc, br)
-        g.Ellipse(dc, cx - rad, cy - rad, cx + rad, cy + rad)
-        g.SelectObject(dc, old)
-        g.DeleteObject(br)
+    rect(dc, 0, 0, 3200, 2000, rgb(10, 12, 22))
     u.EndPaint(hwnd, ctypes.byref(ps))
 
 def paint_video(hwnd):
+    """Fullscreen video playback UI (borderless, edge-to-edge)."""
     ps = PAINTSTRUCT()
     dc = u.BeginPaint(hwnd, ctypes.byref(ps))
-    x, y, w, h = VIDEO
-    # Title bar
-    br = g.CreateSolidBrush(rgb(24, 27, 38))
-    rc = RECT(0, 0, w, 72)
-    u.FillRect(dc, ctypes.byref(rc), br); g.DeleteObject(br)
-    text(dc, "Video Player  —  Watching a lecture", 32, 16, 1200, 44, 26, rgb(230, 235, 248), True)
-    # three window buttons (mock)
-    for i, c in enumerate([rgb(235, 95, 87), rgb(245, 190, 70), rgb(90, 200, 110)]):
-        br = g.CreateSolidBrush(c)
-        g.Ellipse(dc, w - 200 + i * 58, 24, w - 176 + i * 58, 48)
-        g.DeleteObject(br)
-    # Video canvas
-    br = g.CreateSolidBrush(rgb(18, 21, 34))
-    rc = RECT(0, 72, w, h - 110)
-    u.FillRect(dc, ctypes.byref(rc), br); g.DeleteObject(br)
-    # abstract "video" blocks simulating a slide
-    for i, (bx, by, bw, bh, col) in enumerate([
-        (120, 150, 1760, 220, rgb(28, 36, 58)),
-        (120, 420, 840, 460, rgb(32, 42, 68)),
-        (1020, 420, 860, 460, rgb(30, 38, 62)),
-    ]):
-        br = g.CreateSolidBrush(col)
-        rc = RECT(bx, by, bx + bw, by + bh)
-        u.FillRect(dc, ctypes.byref(rc), br); g.DeleteObject(br)
-    text(dc, "Keep this window above everything else", 170, 200, 1600, 100, 58, rgb(238, 242, 252), True)
-    text(dc, "Hover near the right edge  ->  click the lock button", 170, 310, 1600, 60, 32, rgb(148, 168, 205))
-    text(dc, "Chapter 03  /  Conditional Distributions", 170, 470, 800, 60, 34, rgb(200, 214, 240), True)
-    text(dc, "A clean, distraction-free way to watch while AI agents\nand chat windows pop up in the background.",
-         170, 550, 780, 220, 28, rgb(140, 158, 194))
-    # play triangle
+    w, h = VIDEO[2], VIDEO[3]
+    # Deep cinematic background bands
+    rect(dc, 0, 0, w, h, rgb(12, 15, 26))
+    rect(dc, 0, 220, w, 1180, rgb(17, 22, 39))
+    rect(dc, 180, 300, 2840, 1020, rgb(22, 29, 52))
+    rect(dc, 180, 300, 2840, 18, rgb(46, 62, 104))
+    # Subtle "video frame" accent geometry
+    rect(dc, 220, 1180, 1200, 12, rgb(68, 92, 150))
+    rect(dc, 220, 1220, 760, 12, rgb(48, 66, 110))
+    # Top-left fullscreen badge
+    rect(dc, 120, 240, 300, 64, rgb(34, 44, 72))
+    text(dc, "FULLSCREEN", 120, 248, 300, 48, 28, rgb(176, 198, 240), True, align=1)
+    # Main video title / lecture content
+    text(dc, "Lecture 03  /  Probability & Distributions", 260, 390, 2600, 90,
+         46, rgb(150, 174, 218), True)
+    text(dc, "Deep work needs an uninterrupted screen", 260, 520, 2600, 150,
+         82, rgb(238, 243, 255), True)
+    text(dc, "Watch, read, and code while background automation keeps running.",
+         260, 710, 2400, 80, 36, rgb(160, 180, 220))
+    # Decorative play glyph
     br = g.CreateSolidBrush(rgb(240, 244, 255))
     old = g.SelectObject(dc, br)
-    g.Ellipse(dc, 1300, 510, 1460, 670)
+    g.Ellipse(dc, 2560, 780, 2760, 980)
     g.SelectObject(dc, old)
     g.DeleteObject(br)
-    br = g.CreateSolidBrush(rgb(28, 36, 58))
+    br = g.CreateSolidBrush(rgb(22, 29, 52))
     old = g.SelectObject(dc, br)
-    pts = (POINT * 3)(POINT(1355, 545), POINT(1355, 635), POINT(1425, 590))
+    pts = (POINT * 3)(POINT(2625, 820), POINT(2625, 940), POINT(2715, 880))
     g.Polygon(dc, ctypes.byref(pts), 3)
     g.SelectObject(dc, old)
     g.DeleteObject(br)
-    # Controls bar
-    br = g.CreateSolidBrush(rgb(22, 25, 36))
-    rc = RECT(0, h - 110, w, h)
-    u.FillRect(dc, ctypes.byref(rc), br); g.DeleteObject(br)
-    br = g.CreateSolidBrush(rgb(232, 158, 72))
-    rc = RECT(60, h - 84, int(w * 0.56), h - 72)
-    u.FillRect(dc, ctypes.byref(rc), br); g.DeleteObject(br)
-    br = g.CreateSolidBrush(rgb(72, 80, 102))
-    rc = RECT(int(w * 0.56), h - 84, w - 60, h - 72)
-    u.FillRect(dc, ctypes.byref(rc), br); g.DeleteObject(br)
-    text(dc, "12:34  /  45:00", 60, h - 62, 400, 44, 24, rgb(170, 184, 214))
-    text(dc, "1080p   |   Playback   |   CC", w - 620, h - 62, 560, 44, 24, rgb(170, 184, 214), align=2)
+    # Bottom playback controls (auto-hide style)
+    rect(dc, 0, h - 140, w, 140, rgb(16, 19, 30))
+    rect(dc, 90, h - 108, int(w * 0.42), 10, rgb(232, 158, 72))
+    rect(dc, int(w * 0.42) + 90, h - 108, w - int(w * 0.42) - 180, 10, rgb(66, 76, 100))
+    text(dc, "18:42  /  45:00", 90, h - 78, 460, 52, 28, rgb(178, 192, 222))
+    text(dc, "4K   |   Playback   |   CC", w - 700, h - 78, 610, 52, 28,
+         rgb(178, 192, 222), align=2)
     u.EndPaint(hwnd, ctypes.byref(ps))
 
 def paint_popup(hwnd):
+    """An AI automation / build window that stole focus from the fullscreen video."""
     ps = PAINTSTRUCT()
     dc = u.BeginPaint(hwnd, ctypes.byref(ps))
     w, h = POPUP[2], POPUP[3]
-    br = g.CreateSolidBrush(rgb(36, 41, 58))
-    u.FillRect(dc, ctypes.byref(ps.rcPaint), br); g.DeleteObject(br)
-    text(dc, "New notification", 40, 36, w - 80, 60, 34, rgb(240, 244, 255), True, align=2)
-    text(dc, "An AI agent opened another window", 40, 120, w - 80, 48, 26, rgb(176, 190, 220), align=2)
-    text(dc, "Your video stays on top", 40, 172, w - 80, 48, 26, rgb(176, 190, 220), align=2)
-    br = g.CreateSolidBrush(rgb(78, 140, 235))
-    rc = RECT(w - 240, h - 100, w - 40, h - 44)
-    u.FillRect(dc, ctypes.byref(rc), br); g.DeleteObject(br)
-    text(dc, "Dismiss", w - 240, h - 92, 200, 48, 24, rgb(255, 255, 255), True, align=1)
+    rect(dc, 0, 0, w, h, rgb(34, 39, 56))
+    rect(dc, 0, 0, w, 76, rgb(48, 55, 78))
+    for i, c in enumerate([rgb(235, 95, 87), rgb(245, 190, 70), rgb(90, 200, 110)]):
+        br = g.CreateSolidBrush(c)
+        g.Ellipse(dc, w - 190 + i * 52, 26, w - 166 + i * 52, 50)
+        g.DeleteObject(br)
+    text(dc, "AI Automation Task", 40, 14, w - 260, 50, 30, rgb(235, 240, 252), True)
+    text(dc, "Running: go test ./...  &&  build --watch", 48, 130, w - 96, 56,
+         30, rgb(214, 224, 246), True)
+    text(dc, "An agent opened this console window in the foreground.\n"
+             "Your fullscreen video just got interrupted.",
+         48, 220, w - 96, 160, 30, rgb(170, 186, 218))
+    rect(dc, 48, 430, w - 96, 92, rgb(26, 30, 44))
+    text(dc, "> task #14 started  ·  focus stolen at 18:42", 70, 452, w - 140, 52,
+         26, rgb(140, 208, 170))
+    rect(dc, w - 260, h - 104, 210, 62, rgb(78, 140, 235))
+    text(dc, "Continue", w - 260, h - 96, 210, 48, 26, rgb(255, 255, 255), True, align=1)
     u.EndPaint(hwnd, ctypes.byref(ps))
 
 def make_class(name, painter):
@@ -280,72 +278,78 @@ def main():
     prev_fg = u.GetForegroundWindow()
     orig_pt = POINT()
     u.GetCursorPos(ctypes.byref(orig_pt))
-    # Temporarily demote any fullscreen topmost window (e.g. a pinned video) so
-    # our clean demo scene can sit in the normal Z-order band; restore at the end.
     covered = u.GetAncestor(u.WindowFromPoint(POINT(1500, 1000)), 2)
     covered_topmost = bool(u.GetWindowLongW(covered, -20) & 0x8) if covered else False
 
     keep = []
     keep.append(make_class("SLBackdrop", paint_backdrop))
-    keep.append(make_class("SLVideo", paint_video))
+    keep.append(make_class("SLVideoFull", paint_video))
     keep.append(make_class("SLPopup", paint_popup))
     inst = k.GetModuleHandleW(None)
 
     backdrop = u.CreateWindowExW(0, "SLBackdrop", "ShakeLock Demo Backdrop", 0x10000000,
-                                 0, 0, 3200, 2000, 0, 0, inst, 0)  # WS_POPUP
+                                 0, 0, 3200, 2000, 0, 0, inst, 0)
     if covered_topmost:
         u.SetWindowPos(covered, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE)
-    u.SetWindowPos(backdrop, 0, 0, 0, 3200, 2000, SWP_SHOWWINDOW)  # HWND_TOP of normal band
+    u.SetWindowPos(backdrop, 0, 0, 0, 3200, 2000, SWP_SHOWWINDOW)
     vx, vy, vw, vh = VIDEO
-    video = u.CreateWindowExW(0, "SLVideo", "Video Player", 0x10CF0000, vx, vy, vw, vh, 0, 0, inst, 0)
+    video = u.CreateWindowExW(0, "SLVideoFull", "Fullscreen Video", 0x10000000,
+                              vx, vy, vw, vh, 0, 0, inst, 0)  # WS_POPUP, borderless fullscreen
     u.SetWindowPos(video, 0, vx, vy, vw, vh, SWP_SHOWWINDOW)
     u.SetForegroundWindow(video)
     px, py, pw, ph = POPUP
-    popup = u.CreateWindowExW(0, "SLPopup", "Notification", 0x10CF0000, px, py, pw, ph, 0, 0, inst, 0)
+    popup = u.CreateWindowExW(0, "SLPopup", "AI Automation Task", 0x10CF0000,
+                              px, py, pw, ph, 0, 0, inst, 0)
     u.ShowWindow(popup, 0)  # hidden initially
     pump()
+    hit0 = u.WindowFromPoint(POINT(1500, 1000))
+    hit_root = u.GetAncestor(hit0, 2)
+    cbuf = ctypes.create_unicode_buffer(256)
+    u.GetClassNameW.argtypes = [wintypes.HWND, wintypes.LPCWSTR, ctypes.c_int]
+    u.GetClassNameW(hit_root, cbuf, 256)
     print("scene ready: covered=", covered, "covered_topmost=", covered_topmost,
-          "video=", video, "topmost=", bool(u.GetWindowLongW(video, -20) & 0x8),
-          "hit=", u.WindowFromPoint(POINT(1500, 1000)))
+          "video=", video, "visible=", u.IsWindowVisible(video),
+          "rect=", (lambda r: (r.left, r.top, r.right, r.bottom))(
+              (lambda rr: (u.GetWindowRect(video, ctypes.byref(rr)), rr)[1])(RECT())),
+          "ball_center=", BALL_CENTER,
+          "hit=", hit0, "hit_root=", hit_root, "hit_class=", cbuf.value)
 
     fps = 20
-    total = 5.0
+    total = 5.4
     frames_n = int(fps * total)
     start = time.perf_counter()
-    click_done = [False, False]
     popup_done = False
+    click_done = [False, False]
     saved = {}
 
     try:
         for i in range(frames_n):
             t = i / fps
-            # Cursor choreography
+            # Cursor choreography across the fullscreen video toward its right edge
             if t < 0.45:
-                u.SetCursorPos(1400, 925)
-            elif t < 1.35:
-                p = (t - 0.45) / 0.9
-                u.SetCursorPos(int(1400 + (2200 - 1400) * min(p, 1)), 925)
-            elif t < 1.95:
-                p = (t - 1.35) / 0.6
-                u.SetCursorPos(int(2200 + (BALL_CENTER[0] - 2200) * min(p, 1)), 925)
+                u.SetCursorPos(1500, 1000)
+            elif t < 1.50:
+                p = (t - 0.45) / 1.05
+                u.SetCursorPos(int(1500 + (HOT_X - 1500) * min(p, 1)), 1000)
+            elif t < 2.05:
+                p = (t - 1.50) / 0.55
+                u.SetCursorPos(int(HOT_X + (BALL_CENTER[0] - HOT_X) * min(p, 1)), 1000)
             else:
                 u.SetCursorPos(*BALL_CENTER)
 
-            if not click_done[0] and t >= 1.95:
-                click(0x0002, 0x0004)  # left down/up -> real ShakeLock toggles topmost
-                click_done[0] = True
-            if not popup_done and t >= 2.25:
-                # A normal (non-topmost) window raised over the player: if the
-                # player is pinned, it stays above this notification.
+            if not popup_done and t >= 0.35:
+                # Pain point: an automation/AI window steals focus over fullscreen video.
                 u.SetWindowPos(popup, HWND_NOTOPMOST, px, py, pw, ph, SWP_SHOWWINDOW)
                 u.SetForegroundWindow(popup)
                 popup_done = True
+            if not click_done[0] and t >= 2.05:
+                click(0x0002, 0x0004)  # real ShakeLock pins the fullscreen video
+                click_done[0] = True
             if not click_done[1] and t >= 3.35:
-                click(0x0008, 0x0010)  # right down/up -> dismiss ball
+                click(0x0008, 0x0010)  # right-click temporarily dismisses the capsule
                 click_done[1] = True
 
             pump()
-            # Let ShakeLock's 30ms hover poll + 220ms animation breathe
             target_time = start + (i + 1) / fps
             while time.perf_counter() < target_time:
                 pump()
@@ -353,10 +357,10 @@ def main():
 
             img = grab_crop()
             img.save(os.path.join(FRAMES, "f_%03d.png" % i))
-            if abs(t - 1.70) < 0.03:
-                saved["unlocked"] = img.copy()
-            if abs(t - 2.95) < 0.03:
-                saved["locked"] = img.copy()
+            if abs(t - 1.85) < 0.03:
+                saved["unlocked"] = img.copy()   # intruder visible + white open lock
+            if abs(t - 3.05) < 0.03:
+                saved["locked"] = img.copy()     # clean fullscreen video + amber closed lock
 
         print("captured", frames_n, "frames; saved keys:", list(saved.keys()))
     finally:
@@ -374,7 +378,6 @@ def main():
             except Exception:
                 pass
 
-    # Encode MP4 (H.264) and GIF (palettegen) via ffmpeg
     mp4 = os.path.join(DOCS, "demo.mp4")
     gif = os.path.join(DOCS, "demo.gif")
     subprocess.run([FFMPEG, "-y", "-loglevel", "error", "-framerate", str(fps),
@@ -387,12 +390,11 @@ def main():
                     "-vf", "scale=960:540:flags=lanczos,split[s0][s1];[s0]palettegen=max_colors=128[p];[s1][p]paletteuse=dither=bayer",
                     "-loop", "0", gif], check=True)
 
-    # Hero stills
     for name, im in [("hero.png", saved.get("locked")), ("unlocked.png", saved.get("unlocked"))]:
         if im:
             im.resize((1600, 900), Image.Resampling.LANCZOS).save(os.path.join(DOCS, name), optimize=True)
 
-    # Side-by-side lock close-up (real ball pixels from both states)
+    # Side-by-side lock close-up from real captured ball pixels
     if "unlocked" in saved and "locked" in saved:
         bx = BALL_X - CROP[0]
         by = BALL_Y - CROP[1]
@@ -406,12 +408,13 @@ def main():
         canvas.paste(a, (20, 80))
         canvas.paste(b, (a.width + 40, 80))
         d = ImageDraw.Draw(canvas)
-        f = ImageFont.truetype(r"C:\Windows\Fonts\segoeui.ttf", 28)
         fb = ImageFont.truetype(r"C:\Windows\Fonts\segoeuib.ttf", 30)
         d.text((20, 24), "UNLOCKED  -  not pinned", font=fb, fill=(210, 222, 245))
         d.text((a.width + 40, 24), "LOCKED  -  always on top", font=fb, fill=(240, 180, 95))
         canvas.save(os.path.join(DOCS, "lock-closeup.png"), optimize=True)
 
+    if os.environ.get("SHAKELOCK_CLEAN_FRAMES") == "1":
+        shutil.rmtree(FRAMES, ignore_errors=True)
     print("DONE:", mp4, gif)
 
 if __name__ == "__main__":
