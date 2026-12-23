@@ -34,6 +34,7 @@ func hoverLoop(stop <-chan struct{}) {
 	defer ticker.Stop()
 	lastHot := false
 	var lastHwnd syscall.Handle
+	var lastTarget syscall.Handle
 	ticks := 0
 	const heartbeat = 10 // ~300ms; keeps dismiss cooldown recovering without flooding the queue
 	for {
@@ -49,6 +50,7 @@ func hoverLoop(stop <-chan struct{}) {
 			hit := windowFromPoint(pt)
 			if hit == ballHwnd {
 				// Cursor is over the ball: keep it visible and clickable.
+				lastHot, lastHwnd = true, lastTarget
 				continue
 			}
 			hwnd := getAncestor(hit, GA_ROOT)
@@ -65,12 +67,27 @@ func hoverLoop(stop <-chan struct{}) {
 						pt.Y >= r.Top && pt.Y <= r.Bottom
 				}
 			}
+			// The capsule sits just outside the target's right edge. Crossing the
+			// small gap toward it can hit another window; keep the ball alive so it
+			// never fades out under the cursor before it can be clicked.
+			if !hot && isWindow(lastTarget) && isWindowVisible(ballHwnd) {
+				var br Rect
+				if getWindowRect(ballHwnd, &br) {
+					pad := int32(math.Round(24 * dpiScale))
+					if pt.X >= br.Left-pad && pt.X <= br.Right+pad &&
+						pt.Y >= br.Top-pad && pt.Y <= br.Bottom+pad {
+						hot = true
+						hwnd = lastTarget
+					}
+				}
+			}
 			if hot == lastHot && hwnd == lastHwnd && ticks%heartbeat != 0 {
 				continue
 			}
 			lastHot, lastHwnd = hot, hwnd
 			dbg("hover hot=%v hwnd=%v", hot, hwnd)
 			if hot {
+				lastTarget = hwnd
 				postMessage(ballHwnd, WM_APP_HOVER, uintptr(hwnd), 0)
 			} else {
 				postMessage(ballHwnd, WM_APP_LEAVE, 0, 0)

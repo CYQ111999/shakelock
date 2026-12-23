@@ -182,6 +182,7 @@ var (
 	procGetForegroundWindow    = user32.NewProc("GetForegroundWindow")
 	procGetWindowRect          = user32.NewProc("GetWindowRect")
 	procIsWindow               = user32.NewProc("IsWindow")
+	procIsWindowVisible        = user32.NewProc("IsWindowVisible")
 	procGetWindowLongPtrW      = user32.NewProc("GetWindowLongPtrW")
 	procSetWindowPos           = user32.NewProc("SetWindowPos")
 	procGetSystemMetrics       = user32.NewProc("GetSystemMetrics")
@@ -307,6 +308,14 @@ func isWindow(hwnd syscall.Handle) bool {
 		return false
 	}
 	r, _, _ := procIsWindow.Call(uintptr(hwnd))
+	return r != 0
+}
+
+func isWindowVisible(hwnd syscall.Handle) bool {
+	if hwnd == 0 {
+		return false
+	}
+	r, _, _ := procIsWindowVisible.Call(uintptr(hwnd))
 	return r != 0
 }
 

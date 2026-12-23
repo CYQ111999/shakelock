@@ -1,100 +1,118 @@
 # ShakeLock
 
-**把鼠标移到窗口右边缘，锁住它。仅此而已。**
+**Move your mouse near a window's right edge. Click the lock. That window stays on top.**
 
-[![Windows](https://img.shields.io/badge/Windows-10%2F11-0078D4?logo=windows&logoColor=white)](https://www.microsoft.com/windows)
-[![Go](https://img.shields.io/badge/Go-1.25%2B-00ADD8?logo=go&logoColor=white)](https://go.dev)
+[![Windows 10/11](https://img.shields.io/badge/Windows-10%2F11-0078D4?logo=windows&logoColor=white)](https://www.microsoft.com/windows)
+[![Go 1.25+](https://img.shields.io/badge/Go-1.25%2B-00ADD8?logo=go&logoColor=white)](https://go.dev)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Release](https://img.shields.io/badge/Release-v1.0.0-brightgreen)](../../releases)
+[![Release](https://img.shields.io/badge/Release-v1.0.0-brightgreen)](../../releases/latest)
+[![Zero dependencies](https://img.shields.io/badge/dependencies-0-blueviolet)](#from-source)
 
-![ShakeLock 实时演示：鼠标靠近右边缘唤出锁球，点击锁定/解锁](docs/demo.gif)
+![ShakeLock live demo: hover the right edge, a frosted lock button fades in, click to pin the window](docs/demo.gif)
 
-看视频、直播、文档时，总被弹出的窗口盖住？DeskPins 要记快捷键、WindowTop 收费且臃肿。
-ShakeLock 把交互收成一次自然动作：**鼠标靠近窗口右边缘 → 透明锁球淡入 → 点一下置顶**。右键随时暂时隐藏，不挡点击，下次靠近照常出现。
+[Watch HD video (MP4)](docs/demo.mp4) · [Download portable exe](../../releases/latest)
 
 ---
 
-## 特性
+Watching a video while an AI agent, chat app, or notification keeps stealing the foreground? Most pinning tools ask you to memorize a hotkey or drag a pin from the tray. **ShakeLock removes that step**: the control appears where your cursor already is, only when you need it, and disappears when you don't.
 
-| | |
+No installer. No account. No background service. One 2.5 MB Windows executable built from the Go standard library and Win32 API alone.
+
+## See it in action
+
+![A pinned video player stays above a new notification, with the amber lock button on its right edge](docs/hero.png)
+
+| Step | What happens |
 |---|---|
-| **零学习成本** | 不记快捷键，鼠标靠近即唤出，远离即淡出 |
-| **手机式锁按钮** | 白线细锁图标，闭合 = 已置顶（橙金描边），打开 = 未置顶；参考手机视频锁交互 |
-| **不碍事** | 右键悬浮球 = 暂时隐藏，直到鼠标离开热区后重新武装；托盘右键菜单才退出 |
-| **丝滑动画** | 220 ms 淡入 + 8 px 滑入，200 ms 淡出，cubic 缓动 |
-| **单文件便携** | 约 2.5 MB，免安装、不写注册表、不写 C 盘、无后台服务 |
-| **零第三方依赖** | Go 纯标准库 + Win32 API，无 cgo，可完整审计 |
-| **DPI / 多屏正确** | 系统 DPI 感知，按缩放比渲染胶囊与热区，覆盖虚拟桌面多显示器 |
+| 1. Hover near a window's right edge | A 36×72 frosted capsule fades in (220 ms fade + 8 px slide) |
+| 2. Left-click the lock | The target window gets `HWND_TOPMOST`; the icon closes and turns amber |
+| 3. Right-click the lock | **Temporarily dismiss** it so it never blocks a click — move out and back in to summon it again |
+| 4. Leave the hot zone | The capsule fades out (200 ms) |
+| 5. Exit | Right-click the tray icon → **Exit ShakeLock** |
 
-## 快速开始
+![Unlocked state: white open-shackle lock before pinning](docs/unlocked.png)
 
-1. 下载 [ShakeLock-v1.0.0-win-x64.zip](../../releases/latest) 或直接取 `ShakeLock.exe`
-2. 双击运行（托盘出现自定义锁图标）
-3. 把鼠标移到**任意窗口右边缘内侧 120 px** → 锁球出现
-4. 左键锁 / 解锁；右键暂时隐藏；托盘图标右键 → 「退出 ShakeLock」
+## Why ShakeLock
 
-无需管理员权限，无需安装，关闭即走。
+| | **ShakeLock** | DeskPins | WindowTop | PowerToys (Always on Top) |
+|---|---|---|---|---|
+| Trigger | Hover right edge → click lock | Tray pin → click window | Hotkey / toolbar | `Win+Ctrl+T` |
+| Visual feedback | Lock icon on the window edge | Pin overlay | Toolbar / overlay | Toast |
+| Portable single exe | ✅ ~2.5 MB | ✅ ~1 MB | Installer | Full suite installer |
+| Runtime dependencies | None (Go stdlib + Win32) | VC++ runtime / .NET | .NET | .NET + installer |
+| Source license | MIT, fully auditable | Original unmaintained | NOASSERTION | MIT |
+| DPI & multi-monitor | ✅ DPI-aware, virtual-desktop clamped | Partial | ✅ | ✅ |
 
-## 交互一览
+DeskPins is a classic, but its original codebase has been unmaintained for years. WindowTop and PowerToys are capable suites — if you already use them, great. ShakeLock is for people who want **one gesture, zero configuration, and a tiny binary they can read from top to bottom**.
 
-| 操作 | 效果 |
-|---|---|
-| 鼠标靠近窗口右边缘（内侧 120 px / 外侧 90 px） | 锁球淡入，显示在窗口右侧垂直居中 |
-| 鼠标离开热区 | 锁球淡出 |
-| 左键点击锁球 | 切换当前窗口置顶（锁定/解锁） |
-| 右键点击锁球 | **暂时隐藏**，不退出；移开再靠近即可重新唤出 |
-| 托盘图标右键 →「退出 ShakeLock」 | 完全退出并清理托盘图标 |
+### Lock states at a glance
 
-## 从源码构建
+![Side-by-side close-up of the unlocked white open lock and the locked amber closed lock](docs/lock-closeup.png)
+
+## Install
+
+1. Download [`ShakeLock-v1.0.0-win-x64.zip`](../../releases/latest) (1.55 MB) and extract `ShakeLock.exe`.
+2. Double-click it. A custom lock icon appears in the system tray.
+3. Move your cursor to the **right edge (120 px inside / 90 px outside)** of any window.
+4. Left-click to pin/unpin. Right-click the capsule to hide it temporarily. Right-click the tray icon to exit.
+
+Runs without administrator privileges, writes nothing to the registry or `C:\`, and leaves no background service.
+
+## Design details
+
+- **Layered window rendering**: `WS_EX_LAYERED` + `UpdateLayeredWindow` with a 32-bpp premultiplied BGRA DIB; capsule and lock icon drawn with 2×2 supersigned-distance anti-aliasing.
+- **Correct Win32 contracts**: `pblend` passed as `BLENDFUNCTION*` (not by value); `runtime.LockOSThread()` keeps the message loop on the OS thread that created the window; `MSG` padded to 48 bytes on x64 with compile-time size assertions.
+- **Live state**: on click, ShakeLock reads the target's real `WS_EX_TOPMOST` bit so external tools can't desync the icon.
+- **DPI & multi-monitor**: `SetProcessDPIAware()` + `GetDpiForSystem()` scale the hot zone and capsule by `dpi/96`; placement is clamped to the virtual desktop.
+- **Auditable by default**: `debug.go` is off unless `SHAKELOCK_DEBUG=1` is set; optional `_debug.log` is written beside the exe.
+
+## Tunable parameters
+
+| File | Parameter | Default | Meaning |
+|---|---|---|---|
+| `main.go` | `hotZoneInner` / `hotZoneOuter` | 120 / 90 px | Right-edge hot zone (scaled by DPI) |
+| `main.go` | `pollIntervalMs` | 30 ms | Cursor poll interval |
+| `ball.go` | `baseBallW` / `baseBallH` | 36 / 72 px | Capsule size at 96 DPI |
+| `ball.go` | `animInMs` / `animOutMs` | 220 / 200 ms | Fade-in / fade-out duration |
+| `ball.go` | `dismissMs` | 400 ms | Cooldown after right-click dismiss |
+
+## From source
 
 ```bash
-# Windows x64（icon.syso 会自动把多尺寸图标嵌入 exe）
+# Windows x64 (icon.syso embeds 16/32/48/256 px icons automatically)
 go build -o ShakeLock.exe .
-```
 
-要求 Go 1.25+，仅支持 Windows x64。跨平台交叉编译：
-
-```bash
+# Cross-compile from any OS
 GOOS=windows GOARCH=amd64 go build -o ShakeLock.exe .
 ```
 
-图标由 `make_icon.py`（纯 Python 标准库）生成 16 / 32 / 48 / 256 px 多尺寸 `ShakeLock.ico` 与 `icon.syso`；如需修改图标，运行 `python make_icon.py` 后重新构建。
+Requires Go 1.25+, Windows x64. No third-party packages, no cgo. Regenerate the icon with `python make_icon.py`; regenerate the demo with `python make_hero_demo.py`.
 
-## 可调参数
+## FAQ
 
-| 文件 | 参数 | 默认 | 说明 |
-|---|---|---|---|
-| `main.go` | `hotZoneInner` / `hotZoneOuter` | 120 / 90 px | 右边缘热区宽度（按 DPI 等比缩放） |
-| `main.go` | `pollIntervalMs` | 30 ms | 鼠标位置轮询间隔 |
-| `ball.go` | `baseBallW` / `baseBallH` | 36 / 72 px | 96 DPI 下的胶囊逻辑尺寸 |
-| `ball.go` | `animInMs` / `animOutMs` | 220 / 200 ms | 淡入 / 淡出时长 |
-| `ball.go` | `dismissMs` | 400 ms | 右键暂隐后的最小冷却 |
+**Can I pin only the video area inside a browser tab?**
+No. Windows can only make an entire window topmost. Use your browser's Picture-in-Picture to float the video in its own window, then pin that window.
 
-## 实现要点
+**Why doesn't the button disappear while my cursor is on it?**
+It stays visible while you're inside the hot zone so you can click it. Move away and it fades out.
 
-- **分层透明窗口**：`WS_EX_LAYERED` + `UpdateLayeredWindow`，32 bpp 预乘 BGRA DIB，SDF 2×2 子像素抗锯齿绘制胶囊与锁图标
-- **正确的 Win32 调用**：`UpdateLayeredWindow` 的 `pblend` 传 `BLENDFUNCTION*`；`runtime.LockOSThread()` 将主线程锁在创建窗口的 OS 线程上，避免 Go 调度迁移导致消息队列失联
-- **实时状态**：点击时读取目标窗口真实 `WS_EX_TOPMOST`，外部工具改变置顶状态也不会错乱
-- **可审计**：`debug.go` 默认关闭，仅设置 `SHAKELOCK_DEBUG=1` 时在运行目录写 `_debug.log`
+**I right-clicked the capsule and now it won't come back.**
+By design: move the cursor out of the right-edge hot zone, then approach again to re-arm it. This prevents the button from popping straight back over the window you were trying to click.
 
-## 常见问题
+**Does it work with high DPI or multiple monitors?**
+Yes. Hot zone and capsule scale with system DPI, and positioning is clamped to the virtual desktop across monitors.
 
-**Q：能只锁住网页里的视频区域吗？**
-不能。Windows 只能置顶整个窗口，无法单独置顶网页元素。可配合浏览器画中画把视频浮成独立小窗再锁。
+**Does it phone home or collect data?**
+No. It uses only Win32 APIs locally; there is no network code in the project.
 
-**Q：为什么悬停在球上不消失？**
-鼠标在热区内时会保持可见，方便点击；移出热区自动淡出。
+## Contributing
 
-**Q：右键点球后怎么让它再出来？**
-先把鼠标移出窗口右边缘热区，再靠近即可（这是刻意设计，避免右键后立刻弹回妨碍点击下层窗口）。
-
-**Q：支持多显示器 / 高 DPI 吗？**
-支持。热区与胶囊按系统 DPI 等比缩放，定位钳制在虚拟桌面范围内。
+Issues and PRs are welcome — especially bug reports with Windows version, DPI scaling, and monitor layout. Ideas on the roadmap: configurable hot zone, optional transparency, and localization.
 
 ## License
 
-[MIT](LICENSE) — 自由使用、修改、分发，保留版权声明即可。
+[MIT](LICENSE) — use, modify, and redistribute freely with the copyright notice.
 
 ---
 
-如果它帮你少抢了一次焦点，给个 ★ 吧。
+If ShakeLock saved you one stolen focus, give it a ★.

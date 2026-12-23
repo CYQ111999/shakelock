@@ -12,6 +12,9 @@ _shot.png
 _icon256.png
 preview_*.png
 preview_test.go
+_probe.py
+_desk_check.png
+docs/_frames/
 
 # Release archives
 dist/
