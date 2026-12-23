@@ -1,5 +1,13 @@
 # ShakeLock 宣传物料与发布配置
 
+## 已发布状态（2026-12-23）
+
+- **GitHub 仓库**：https://github.com/CYQ111999/shakelock （public，15 个 topics，MIT）
+- **Release v1.0.0**：https://github.com/CYQ111999/shakelock/releases/tag/v1.0.0
+  - 资产：`ShakeLock-v1.0.0-win-x64.zip`、`demo.gif`、`demo.png`、`ShakeLock.ico`
+- **CSDN 长文**：成稿已备 `D:\workbuddy工作文档\CSDN每日文章\Go Win32置顶锁球：4个卡死与白屏坑的排查实录.md`（无站外链接、5 标签、摘要与专栏《项目实战》已定）。2026-12-23 当日发文额度已用尽，顺延次日 20:00 发布。
+- **V2EX / 掘金 / Reddit / X**：下方短文案可直接复制发布，需对应平台登录态。
+
 ## GitHub 仓库配置
 
 - **Name**: `shakelock`
@@ -60,7 +68,7 @@ go build -o ShakeLock.exe .
 
 图标用纯 Python 标准库脚本 `make_icon.py` 生成 16/32/48/256 px 多尺寸 ICO，并输出 Win64 COFF `.rsrc` 对象 `icon.syso`，Go 链接时自动嵌入 exe。
 
-MIT 开源，仓库地址见评论/简介。如果觉得顺手欢迎点个 Star。
+MIT 开源，仓库名 `CYQ111999/shakelock`（CSDN 禁止站外链接，正文/评论不放 URL）。如果觉得顺手欢迎搜一下点个 Star。
 
 ## 短文案（V2EX / 掘金 / X / Reddit）
 
