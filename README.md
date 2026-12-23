@@ -81,7 +81,8 @@ To remove auto-start: `powershell -ExecutionPolicy Bypass -File .\autostart\unin
 - **Correct Win32 contracts**: `pblend` passed as `BLENDFUNCTION*` (not by value); `runtime.LockOSThread()` keeps the message loop on the OS thread that created the window; `MSG` padded to 48 bytes on x64 with compile-time size assertions.
 - **Live state**: on click, ShakeLock reads the target's real `WS_EX_TOPMOST` bit so external tools can't desync the icon.
 - **DPI & multi-monitor**: `SetProcessDPIAware()` + `GetDpiForSystem()` scale the hot zone and capsule by `dpi/96`; placement is clamped to the virtual desktop, and the capsule flips inside a fullscreen window's right edge.
-- **Window filtering**: `filter.go` excludes the desktop shell, tool/non-activating/click-through overlays, screenshot UIs (`ScreenClippingHost`, Snipping Tool, Snipaste), untitled popups, and tiny windows, so the capsule only appears on windows that are actually worth pinning.
+- **Window filtering**: `filter.go` excludes the desktop shell, tool/non-activating/click-through overlays, screenshot UIs (`ScreenClippingHost`, Snipping Tool, Snipaste), untitled popups, tiny windows, and hung (Not Responding) windows, so the capsule only appears on windows that are actually worth pinning.
+- **Never blocks on a hung window**: z-order changes run on a dedicated worker, and hung windows are skipped, so clicking a frozen app can't stall the capsule or the message loop.
 - **Auditable by default**: `debug.go` is off unless `SHAKELOCK_DEBUG=1` is set; optional `_debug.log` is written beside the exe.
 
 ## Tunable parameters

@@ -244,6 +244,10 @@ func showBallForTarget(hwnd syscall.Handle) {
 	if !isLockableWindow(hwnd) {
 		return
 	}
+	if isHungAppWindow(hwnd) {
+		dbg("show skip hung hwnd=%v", hwnd)
+		return
+	}
 	var r Rect
 	if !getWindowRect(hwnd, &r) {
 		return
@@ -332,24 +336,59 @@ func tickAnim() {
 	}
 }
 
+type topmostRequest struct {
+	hwnd syscall.Handle
+	on   bool
+}
+
+var (
+	topmostCh   = make(chan topmostRequest, 1)
+	topmostOnce sync.Once
+)
+
+// queueTopmost applies the z-order change on a dedicated worker so a target
+// window that stops pumping messages (cross-thread SetWindowPos blocks until
+// it processes the request) can never freeze the capsule or the message loop.
+// Only the latest pending request is kept.
+func queueTopmost(hwnd syscall.Handle, on bool) {
+	topmostOnce.Do(func() {
+		go func() {
+			for req := range topmostCh {
+				insert := HWND_NOTOPMOST
+				if req.on {
+					insert = HWND_TOPMOST
+				}
+				setWindowPos(req.hwnd, insert, 0, 0, SWP_NOMOVE|SWP_NOSIZE|SWP_NOACTIVATE)
+			}
+		}()
+	})
+	req := topmostRequest{hwnd: hwnd, on: on}
+	select {
+	case topmostCh <- req:
+	default:
+		select {
+		case <-topmostCh:
+		default:
+		}
+		select {
+		case topmostCh <- req:
+		default:
+		}
+	}
+}
+
 func toggleLock() {
-	if !isWindow(targetHwnd) {
+	if !isWindow(targetHwnd) || isHungAppWindow(targetHwnd) {
 		hideBall()
 		return
 	}
 	// Read the live topmost state: external tools may have changed it since the ball appeared.
 	locked := isTopmost(targetHwnd)
 	dbg("toggleLock target=%v liveLocked=%v", targetHwnd, locked)
-	flags := uint32(SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE)
-	if locked {
-		setWindowPos(targetHwnd, HWND_NOTOPMOST, 0, 0, flags)
-		ballLocked = false
-	} else {
-		setWindowPos(targetHwnd, HWND_TOPMOST, 0, 0, flags)
-		ballLocked = true
-	}
+	ballLocked = !locked
 	renderPixels(ballLocked)
 	paintBall(currentAlpha(time.Now().UnixMilli()), ballX)
+	queueTopmost(targetHwnd, ballLocked)
 }
 
 func initBall(instance syscall.Handle, wndProc uintptr) bool {
