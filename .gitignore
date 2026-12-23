@@ -8,6 +8,7 @@ ShakeLock.exe
 
 # Debug logs & temporary files
 _debug.log
+ShakeLock.user-exit
 _shot.png
 _icon256.png
 preview_*.png

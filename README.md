@@ -56,6 +56,25 @@ Most fixes make you do extra work: memorize a hotkey, dig through a tray menu, o
 
 No administrator privileges. Writes nothing to the registry or `C:\`.
 
+### Run at logon / stay resident (optional)
+
+Keep `ShakeLock.exe` and the `autostart\` folder together, then run:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\autostart\install.ps1
+```
+
+This registers two current-user scheduled tasks (no admin rights required):
+
+| Task | Trigger | Purpose |
+|---|---|---|
+| `ShakeLock` | At logon, no time limit | Starts ShakeLock as soon as you sign in |
+| `ShakeLockWatchdog` | Every 5 minutes | Restarts the process if it crashes or is killed |
+
+Exiting from the tray menu writes `ShakeLock.user-exit` beside the exe so the watchdog **will not** resurrect a deliberately closed instance. A fresh launch (manual or at next logon) clears that flag and resumes resident mode.
+
+To remove auto-start: `powershell -ExecutionPolicy Bypass -File .\autostart\uninstall.ps1`.
+
 ## Design details
 
 - **Layered window rendering**: `WS_EX_LAYERED` + `UpdateLayeredWindow` with a 32-bpp premultiplied BGRA DIB; capsule and lock icon drawn with 2×2 supersampled distance-field anti-aliasing.

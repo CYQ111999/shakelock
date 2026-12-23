@@ -108,6 +108,14 @@ func exitApp() {
 	})
 }
 
+// exitAppByUser is the tray-menu exit path: it records the user's intent so a
+// watchdog will not immediately restart the process.
+func exitAppByUser() {
+	dbg("exitAppByUser")
+	markUserExit()
+	exitApp()
+}
+
 func wndProc(hwnd syscall.Handle, msg uint32, wParam, lParam uintptr) uintptr {
 	msgSeq.Add(1)
 	switch msg {
@@ -121,7 +129,7 @@ func wndProc(hwnd syscall.Handle, msg uint32, wParam, lParam uintptr) uintptr {
 		return 0
 	case WM_APP_EXIT:
 		dbg("msg EXIT")
-		exitApp()
+		exitAppByUser()
 		return 0
 	case WM_APP_TRAY:
 		dbg("msg TRAY lParam=%v", lParam)
@@ -203,6 +211,7 @@ func main() {
 	// GetMessageW/PeekMessageW will never see the window's messages.
 	runtime.LockOSThread()
 	dbg("main start")
+	clearUserExitFlag()
 	initDpi()
 	instance := getModuleHandle()
 	wndProcCB = syscall.NewCallback(wndProc)
