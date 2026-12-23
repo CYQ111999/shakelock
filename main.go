@@ -216,6 +216,10 @@ func main() {
 	// Without LockOSThread, Go may migrate main's goroutine to another thread and
 	// GetMessageW/PeekMessageW will never see the window's messages.
 	runtime.LockOSThread()
+	if !acquireSingleInstance() {
+		dbg("another instance already running, exit")
+		return
+	}
 	dbg("main start")
 	clearUserExitFlag()
 	initDpi()

@@ -42,7 +42,7 @@ Most fixes make you do extra work: memorize a hotkey, dig through a tray menu, o
 - **No hotkey to memorize, no tray ritual.** The control appears at the exact edge your cursor is already approaching, only when you need it.
 - **Works on fullscreen, maximized, and multi-monitor windows.** When a window reaches the physical screen edge, the capsule automatically flips inside the edge so it stays reachable.
 - **Never gets in your way.** Only real content windows get a capsule — transient flyouts, tool windows, screenshot overlays, and the desktop are ignored. Right-click hides it for the moment; it re-arms when you leave the hot zone. Only the tray menu can exit the program.
-- **One tiny file you can audit.** ~2.5 MB portable exe, Go standard library + Win32 API, no installer, no registry, no background service, no network calls, MIT licensed.
+- **One tiny file you can audit.** ~2.5 MB portable exe, Go standard library + Win32 API, no installer, no background service, no network calls, MIT licensed.
 
 ![Side-by-side close-up of the unlocked white open lock and the locked amber closed lock](docs/lock-closeup.png)
 
@@ -54,7 +54,7 @@ Most fixes make you do extra work: memorize a hotkey, dig through a tray menu, o
 4. Move your cursor to the **right edge (120 px inside / 90 px outside, DPI-scaled)** of the window you want to protect.
 5. Left-click to pin/unpin. Right-click the capsule to hide it temporarily. Right-click the tray icon to exit.
 
-No administrator privileges. Writes nothing to the registry or `C:\`.
+No administrator privileges. The GUI-subsystem exe has no console window and keeps running after you close the terminal; it writes nothing outside its own folder except an optional `HKCU\...\Run` entry when auto-start is enabled.
 
 ### Run at logon / stay resident (optional)
 
@@ -64,14 +64,14 @@ Keep `ShakeLock.exe` and the `autostart\` folder together, then run:
 powershell -ExecutionPolicy Bypass -File .\autostart\install.ps1
 ```
 
-This registers two current-user scheduled tasks (no admin rights required):
+This enables true background residency with no admin rights:
 
-| Task | Trigger | Purpose |
+| Mechanism | Trigger | Purpose |
 |---|---|---|
-| `ShakeLock` | At logon, no time limit | Starts ShakeLock as soon as you sign in |
-| `ShakeLockWatchdog` | Every 5 minutes | Restarts the process if it crashes or is killed |
+| `HKCU\...\Run` (`ShakeLock`) | At logon | Explorer starts the GUI-subsystem exe with no console, no terminal dependency |
+| `ShakeLockWatchdog` task | Every 5 minutes | Restarts the process if it crashes or is killed |
 
-Exiting from the tray menu writes `ShakeLock.user-exit` beside the exe so the watchdog **will not** resurrect a deliberately closed instance. A fresh launch (manual or at next logon) clears that flag and resumes resident mode.
+A named mutex keeps a single instance per session. Exiting from the tray menu writes `ShakeLock.user-exit` beside the exe so the watchdog **will not** resurrect a deliberately closed instance. A fresh launch (manual or at next logon) clears that flag and resumes resident mode.
 
 To remove auto-start: `powershell -ExecutionPolicy Bypass -File .\autostart\uninstall.ps1`.
 
@@ -97,11 +97,12 @@ To remove auto-start: `powershell -ExecutionPolicy Bypass -File .\autostart\unin
 ## From source
 
 ```bash
-# Windows x64 (icon.syso embeds 16/32/48/256 px icons automatically)
-go build -o ShakeLock.exe .
+# Windows x64 (-H windowsgui makes it a GUI-subsystem exe with no console;
+# icon.syso embeds 16/32/48/256 px icons automatically)
+go build -ldflags="-H windowsgui" -o ShakeLock.exe .
 
 # Cross-compile from any OS
-GOOS=windows GOARCH=amd64 go build -o ShakeLock.exe .
+GOOS=windows GOARCH=amd64 go build -ldflags="-H windowsgui" -o ShakeLock.exe .
 ```
 
 Requires Go 1.25+, Windows x64. No third-party packages, no cgo. Regenerate the icon with `python make_icon.py`; regenerate the fullscreen demo with `python make_hero_demo.py`.

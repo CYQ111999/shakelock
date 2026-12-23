@@ -212,6 +212,8 @@ var (
 	procSetProcessDPIAware     = user32.NewProc("SetProcessDPIAware")
 	procGetDpiForSystem        = user32.NewProc("GetDpiForSystem")
 	procShellNotifyIconW       = shell32.NewProc("Shell_NotifyIconW")
+	procCreateMutexW           = k32.NewProc("CreateMutexW")
+	procCloseHandle            = k32.NewProc("CloseHandle")
 )
 
 func getLastError() uint32 {
@@ -482,6 +484,24 @@ func deleteObject(obj syscall.Handle) {
 
 func deleteDC(dc syscall.Handle) {
 	procDeleteDC.Call(uintptr(dc))
+}
+
+// acquireSingleInstance returns true only for the first ShakeLock process in this
+// desktop session. The OS releases the named mutex automatically on process exit.
+func acquireSingleInstance() bool {
+	name, err := syscall.UTF16PtrFromString(`Local\ShakeLock_SingleInstance`)
+	if err != nil {
+		return false
+	}
+	h, _, callErr := procCreateMutexW.Call(0, 1, uintptr(unsafe.Pointer(name)))
+	if h == 0 {
+		return false
+	}
+	if callErr == syscall.Errno(183) { // ERROR_ALREADY_EXISTS
+		procCloseHandle.Call(h)
+		return false
+	}
+	return true
 }
 
 // UpdateLayeredWindow takes a BLENDFUNCTION* (unlike AlphaBlend, which packs it by value).
