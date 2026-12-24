@@ -16,7 +16,9 @@ if (Get-ScheduledTask -TaskName 'ShakeLock' -ErrorAction SilentlyContinue) {
 
 # Self-healing watchdog: run the GUI-subsystem exe directly with --watchdog.
 # No powershell.exe / conhost is spawned, so there is no console black flash.
-$wsettings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Minutes 2) -MultipleInstances IgnoreNew
+# No short ExecutionTimeLimit: the task launches the persistent GUI exe directly,
+# so a 2-minute limit would kill the running instance (LastTaskResult 0x41306).
+$wsettings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -MultipleInstances IgnoreNew
 $wtrigger = New-ScheduledTaskTrigger -Once -At (Get-Date) -RepetitionInterval (New-TimeSpan -Minutes 5) -RepetitionDuration (New-TimeSpan -Days 3650)
 $waction = New-ScheduledTaskAction -Execute $exe -Argument '--watchdog'
 Register-ScheduledTask -TaskName 'ShakeLockWatchdog' -Action $waction -Trigger $wtrigger -Settings $wsettings -Description 'ShakeLock: restart automatically if the process exits unexpectedly' -Force | Out-Null
