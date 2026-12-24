@@ -1,7 +1,6 @@
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $exe = Join-Path $root 'ShakeLock.exe'
-$watch = Join-Path $PSScriptRoot 'watchdog.ps1'
 if (!(Test-Path -LiteralPath $exe)) { throw "Missing ShakeLock.exe next to autostart/: $exe" }
 
 # Logon auto-start via HKCU Run (the same mechanism used by DeskPins):
@@ -15,10 +14,11 @@ if (Get-ScheduledTask -TaskName 'ShakeLock' -ErrorAction SilentlyContinue) {
     Unregister-ScheduledTask -TaskName 'ShakeLock' -Confirm:$false
 }
 
-# Self-healing watchdog: restarts the process if it crashes or is killed.
+# Self-healing watchdog: run the GUI-subsystem exe directly with --watchdog.
+# No powershell.exe / conhost is spawned, so there is no console black flash.
 $wsettings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Minutes 2) -MultipleInstances IgnoreNew
 $wtrigger = New-ScheduledTaskTrigger -Once -At (Get-Date) -RepetitionInterval (New-TimeSpan -Minutes 5) -RepetitionDuration (New-TimeSpan -Days 3650)
-$waction = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$watch`""
+$waction = New-ScheduledTaskAction -Execute $exe -Argument '--watchdog'
 Register-ScheduledTask -TaskName 'ShakeLockWatchdog' -Action $waction -Trigger $wtrigger -Settings $wsettings -Description 'ShakeLock: restart automatically if the process exits unexpectedly' -Force | Out-Null
 
 Start-Process -FilePath $exe -WindowStyle Hidden

@@ -2,6 +2,7 @@ package main
 
 import (
 	"math"
+	"os"
 	"runtime"
 	"sync"
 	"syscall"
@@ -241,6 +242,18 @@ func main() {
 	// Without LockOSThread, Go may migrate main's goroutine to another thread and
 	// GetMessageW/PeekMessageW will never see the window's messages.
 	runtime.LockOSThread()
+	// The scheduled watchdog launches "--watchdog" so it can honor the
+	// tray-exit flag without breaking manual launches (which clear the flag).
+	watchdogMode := false
+	for _, a := range os.Args[1:] {
+		if a == "--watchdog" {
+			watchdogMode = true
+		}
+	}
+	if watchdogMode && userExitFlagExists() {
+		dbg("watchdog: user exit flag present, skip")
+		return
+	}
 	if !acquireSingleInstance() {
 		dbg("another instance already running, exit")
 		return

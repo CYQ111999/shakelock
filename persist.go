@@ -15,6 +15,15 @@ func userExitFlagPath() string {
 	return filepath.Join(filepath.Dir(exe), userExitFlagName)
 }
 
+func userExitFlagExists() bool {
+	p := userExitFlagPath()
+	if p == "" {
+		return false
+	}
+	_, err := os.Stat(p)
+	return err == nil
+}
+
 // clearUserExitFlag runs on every fresh launch (manual, logon, or watchdog).
 // A fresh launch means the user wants ShakeLock active again, so future crashes
 // may be recovered by the optional watchdog.
