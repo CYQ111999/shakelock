@@ -1,0 +1,765 @@
+{
+  "time": "2026-12-24 10:13:44",
+  "screen": [
+    3200,
+    2000
+  ],
+  "dpi_scale": 2.0,
+  "ball_size": [
+    72,
+    144
+  ],
+  "pid": 73580,
+  "pass": 111,
+  "fail": 0,
+  "info": 13,
+  "results": [
+    {
+      "group": "T00 环境与常驻存活",
+      "check": "运行中的 ShakeLock 进程存在且球窗口已创建",
+      "status": "PASS",
+      "detail": "pid=73580"
+    },
+    {
+      "group": "T00 环境与常驻存活",
+      "check": "球窗口消息循环可响应 (SendMessageTimeout)",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "group": "T00 环境与常驻存活",
+      "check": "桌面就绪且无遗留锁球",
+      "status": "PASS",
+      "detail": "park_hit=Progman"
+    },
+    {
+      "group": "T00 环境与常驻存活",
+      "check": "无用户退出标记",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "group": "T00 环境与常驻存活",
+      "check": "托盘图标已注册 (Shell_NotifyIconGetRect)",
+      "status": "PASS",
+      "detail": "hr=0x00000000 rect=(2594, 1904, 2658, 2000)"
+    },
+    {
+      "group": "T01 桌面/任务栏空白处不误弹",
+      "check": "park 点命中窗口",
+      "status": "INFO",
+      "detail": "class=Progman title='Program Manager' rect=(0, 0, 3200, 2000)"
+    },
+    {
+      "group": "T01 桌面/任务栏空白处不误弹",
+      "check": "桌面空白处悬停不出现锁球",
+      "status": "PASS",
+      "detail": "class=Progman"
+    },
+    {
+      "group": "T01 桌面/任务栏空白处不误弹",
+      "check": "桌面空白处点击后不出现锁球且进程正常",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "group": "T01 桌面/任务栏空白处不误弹",
+      "check": "任务栏矩形",
+      "status": "INFO",
+      "detail": "(0, 1904, 3200, 2000)"
+    },
+    {
+      "group": "T01 桌面/任务栏空白处不误弹",
+      "check": "任务栏上悬停不出现锁球",
+      "status": "PASS",
+      "detail": "point=(320,1952) hit=Shell_TrayWnd"
+    },
+    {
+      "group": "T02 普通播放器悬停唤出/离开淡出",
+      "check": "播放器窗口矩形",
+      "status": "INFO",
+      "detail": "rect=(160, 220, 1286, 1011) class=SLSimWindowClass title='Sim Player - 4K Video'"
+    },
+    {
+      "group": "T02 普通播放器悬停唤出/离开淡出",
+      "check": "靠近右边缘内侧(120px 逻辑热区)锁球出现",
+      "status": "PASS",
+      "detail": "appear=15ms"
+    },
+    {
+      "group": "T02 普通播放器悬停唤出/离开淡出",
+      "check": "锁球位于窗口右侧并垂直居中",
+      "status": "PASS",
+      "detail": "ball=(1302, 543, 1374, 687) expected=(1302,543,1374,687)"
+    },
+    {
+      "group": "T02 普通播放器悬停唤出/离开淡出",
+      "check": "锁球尺寸符合 200%% DPI 缩放 (72x144)",
+      "status": "PASS",
+      "detail": "size=72x144"
+    },
+    {
+      "group": "T02 普通播放器悬停唤出/离开淡出",
+      "check": "鼠标移到锁球上时锁球不消失",
+      "status": "PASS",
+      "detail": "cursor=(1338, 615)"
+    },
+    {
+      "group": "T02 普通播放器悬停唤出/离开淡出",
+      "check": "悬停锁球显示普通箭头光标（不是转圈/等待）",
+      "status": "PASS",
+      "detail": "cursor_handle=0x10003 arrow=0x10003"
+    },
+    {
+      "group": "T02 普通播放器悬停唤出/离开淡出",
+      "check": "移出热区后锁球淡出并隐藏",
+      "status": "PASS",
+      "detail": "phase should be hidden"
+    },
+    {
+      "group": "T02 普通播放器悬停唤出/离开淡出",
+      "check": "播放器未被意外置顶",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "group": "T03 锁定后正常操作播放器",
+      "check": "基线：未锁定时点击播放按钮生效",
+      "status": "PASS",
+      "detail": "count=1"
+    },
+    {
+      "group": "T03 锁定后正常操作播放器",
+      "check": "基线：播放器获得焦点",
+      "status": "PASS",
+      "detail": "fg=41746902"
+    },
+    {
+      "group": "T03 锁定后正常操作播放器",
+      "check": "再次靠近右边缘锁球出现",
+      "status": "PASS",
+      "detail": "16ms"
+    },
+    {
+      "group": "T03 锁定后正常操作播放器",
+      "check": "左键点击锁球后窗口被置顶",
+      "status": "PASS",
+      "detail": "topmost=15ms"
+    },
+    {
+      "group": "T03 锁定后正常操作播放器",
+      "check": "锁定后锁球保持可见且仍在球上",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "group": "T03 锁定后正常操作播放器",
+      "check": "离开热区去操作按钮时锁球正常淡出",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "group": "T03 锁定后正常操作播放器",
+      "check": "锁球淡出后窗口仍保持置顶",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "group": "T03 锁定后正常操作播放器",
+      "check": "锁定状态下点击「音量+」按钮生效",
+      "status": "PASS",
+      "detail": "count 0->1"
+    },
+    {
+      "group": "T03 锁定后正常操作播放器",
+      "check": "点击「音量+」后窗口仍置顶且播放器仍是焦点",
+      "status": "PASS",
+      "detail": "topmost=True fg=player"
+    },
+    {
+      "group": "T03 锁定后正常操作播放器",
+      "check": "锁定状态下点击「静音」按钮生效",
+      "status": "PASS",
+      "detail": "count 0->1"
+    },
+    {
+      "group": "T03 锁定后正常操作播放器",
+      "check": "点击「静音」后窗口仍置顶且播放器仍是焦点",
+      "status": "PASS",
+      "detail": "topmost=True fg=player"
+    },
+    {
+      "group": "T03 锁定后正常操作播放器",
+      "check": "锁定状态下点击「下一个」按钮生效",
+      "status": "PASS",
+      "detail": "count 0->1"
+    },
+    {
+      "group": "T03 锁定后正常操作播放器",
+      "check": "点击「下一个」后窗口仍置顶且播放器仍是焦点",
+      "status": "PASS",
+      "detail": "topmost=True fg=player"
+    },
+    {
+      "group": "T03 锁定后正常操作播放器",
+      "check": "锁定状态下点击「上一个」按钮生效",
+      "status": "PASS",
+      "detail": "count 0->1"
+    },
+    {
+      "group": "T03 锁定后正常操作播放器",
+      "check": "点击「上一个」后窗口仍置顶且播放器仍是焦点",
+      "status": "PASS",
+      "detail": "topmost=True fg=player"
+    },
+    {
+      "group": "T03 锁定后正常操作播放器",
+      "check": "锁定状态下点击靠右的「画质」按钮生效",
+      "status": "PASS",
+      "detail": "count 0->1"
+    },
+    {
+      "group": "T03 锁定后正常操作播放器",
+      "check": "点击画质按钮后仍置顶",
+      "status": "PASS",
+      "detail": "topmost=True"
+    },
+    {
+      "group": "T03 锁定后正常操作播放器",
+      "check": "锁定状态下再次点击播放/暂停生效且按钮文案切换",
+      "status": "PASS",
+      "detail": "count=2 text='Paused ▶' paused=True"
+    },
+    {
+      "group": "T03 锁定后正常操作播放器",
+      "check": "锁定状态下在输入框打字正常（unicode 输入）",
+      "status": "PASS",
+      "detail": "entry='hi 123'"
+    },
+    {
+      "group": "T03 锁定后正常操作播放器",
+      "check": "打字后窗口仍置顶且焦点在播放器",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "group": "T04 锁定状态下切换到其他窗口与对话框",
+      "check": "点击另一个窗口(笔记)按钮生效",
+      "status": "PASS",
+      "detail": "count=1"
+    },
+    {
+      "group": "T04 锁定状态下切换到其他窗口与对话框",
+      "check": "笔记窗口获得焦点",
+      "status": "PASS",
+      "detail": "fg=37751116"
+    },
+    {
+      "group": "T04 锁定状态下切换到其他窗口与对话框",
+      "check": "被锁定的播放器仍在笔记窗口之上 (WS_EX_TOPMOST 保留)",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "group": "T04 锁定状态下切换到其他窗口与对话框",
+      "check": "笔记窗口自身按钮继续可用",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "group": "T04 锁定状态下切换到其他窗口与对话框",
+      "check": "在笔记里点击不会解除播放器置顶",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "group": "T04 锁定状态下切换到其他窗口与对话框",
+      "check": "锁定状态下播放器弹出对话框正常显示",
+      "status": "PASS",
+      "detail": "visible=True"
+    },
+    {
+      "group": "T04 锁定状态下切换到其他窗口与对话框",
+      "check": "对话框 OK 按钮可点击并关闭",
+      "status": "PASS",
+      "detail": "count=1"
+    },
+    {
+      "group": "T04 锁定状态下切换到其他窗口与对话框",
+      "check": "对话框关闭后播放器仍置顶",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "group": "T04 锁定状态下切换到其他窗口与对话框",
+      "check": "对话框关闭后播放器按钮继续可用",
+      "status": "PASS",
+      "detail": "count=3"
+    },
+    {
+      "group": "T04 锁定状态下切换到其他窗口与对话框",
+      "check": "锁定状态下再次靠近右边缘可唤出锁球",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "group": "T04 锁定状态下切换到其他窗口与对话框",
+      "check": "再次左键点击锁球解除置顶",
+      "status": "PASS",
+      "detail": "unlock=15ms"
+    },
+    {
+      "group": "T04 锁定状态下切换到其他窗口与对话框",
+      "check": "解锁后笔记窗口可回到播放器之上（焦点切换正常）",
+      "status": "PASS",
+      "detail": "fg=37751116 topmost=False"
+    },
+    {
+      "group": "T04 锁定状态下切换到其他窗口与对话框",
+      "check": "解锁后播放器仍可正常点击",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "group": "T05 右键暂时隐藏与重新武装",
+      "check": "右键暂隐前锁球已出现",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "group": "T05 右键暂时隐藏与重新武装",
+      "check": "右键点击锁球后暂时隐藏(非退出)",
+      "status": "PASS",
+      "detail": "fade=77ms"
+    },
+    {
+      "group": "T05 右键暂时隐藏与重新武装",
+      "check": "右键暂隐不改变窗口置顶状态",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "group": "T05 右键暂时隐藏与重新武装",
+      "check": "右键暂隐后进程存活且托盘可用",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "group": "T05 右键暂时隐藏与重新武装",
+      "check": "鼠标仍停在热区附近时不会立刻重新弹出",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "group": "T05 右键暂时隐藏与重新武装",
+      "check": "移出热区后重新靠近可再次唤出锁球",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "group": "T05 右键暂时隐藏与重新武装",
+      "check": "重新武装后的锁球可正常锁定窗口",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "group": "T05 右键暂时隐藏与重新武装",
+      "check": "再次点击可解除锁定",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "group": "T06 最大化/还原与标题栏关闭按钮",
+      "check": "点击标题栏最大化按钮后窗口最大化",
+      "status": "PASS",
+      "detail": "zoomed=True"
+    },
+    {
+      "group": "T06 最大化/还原与标题栏关闭按钮",
+      "check": "最大化后仍非置顶",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "group": "T06 最大化/还原与标题栏关闭按钮",
+      "check": "最大化窗口右边缘可唤出锁球",
+      "status": "PASS",
+      "detail": "rect=(-13, -13, 3213, 1917) hot=(3113,952) appear=16ms"
+    },
+    {
+      "group": "T06 最大化/还原与标题栏关闭按钮",
+      "check": "贴屏锁球自动翻到屏幕内侧，不越界",
+      "status": "PASS",
+      "detail": "ball=(3124, 880, 3196, 1024) screen=3200x2000"
+    },
+    {
+      "group": "T06 最大化/还原与标题栏关闭按钮",
+      "check": "锁球不遮挡标题栏/关闭按钮区",
+      "status": "PASS",
+      "detail": "ball.top=880 title_top=0"
+    },
+    {
+      "group": "T06 最大化/还原与标题栏关闭按钮",
+      "check": "点击还原按钮后窗口恢复",
+      "status": "PASS",
+      "detail": "zoomed=False"
+    },
+    {
+      "group": "T06 最大化/还原与标题栏关闭按钮",
+      "check": "还原后仍非置顶",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "group": "T06 最大化/还原与标题栏关闭按钮",
+      "check": "还原后鼠标位于标题栏外，锁球自动淡出",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "group": "T06 最大化/还原与标题栏关闭按钮",
+      "check": "最大化/还原后播放器按钮仍可用",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "group": "T06 最大化/还原与标题栏关闭按钮",
+      "check": "待关闭窗口右边缘唤出锁球",
+      "status": "PASS",
+      "detail": "rect=(2380, 260, 3086, 811)"
+    },
+    {
+      "group": "T06 最大化/还原与标题栏关闭按钮",
+      "check": "锁球可见时点击窗口右上角 X 可正常关闭窗口",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "group": "T06 最大化/还原与标题栏关闭按钮",
+      "check": "目标窗口关闭后锁球自动淡出",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "group": "T06 最大化/还原与标题栏关闭按钮",
+      "check": "关闭窗口后 ShakeLock 进程仍存活",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "group": "T06 最大化/还原与标题栏关闭按钮",
+      "check": "关闭其他窗口后播放器仍可正常操作",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "group": "T07 锁定窗口的最小化/还原/关闭",
+      "check": "工作窗口右边缘唤出锁球",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "group": "T07 锁定窗口的最小化/还原/关闭",
+      "check": "工作窗口锁定成功",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "group": "T07 锁定窗口的最小化/还原/关闭",
+      "check": "T07 最小化点击前",
+      "status": "INFO",
+      "detail": "rect=(2300, 980, 3086, 1571) vis=(2311, 980, 3075, 1560) point=(2845, 1012) hit=SLSimWindowClass"
+    },
+    {
+      "group": "T07 锁定窗口的最小化/还原/关闭",
+      "check": "T07 最小化点击后",
+      "status": "INFO",
+      "detail": "iconic=True zoomed=False fg=41746902 cursor=(2845, 1012) hit=Progman"
+    },
+    {
+      "group": "T07 锁定窗口的最小化/还原/关闭",
+      "check": "点击最小化按钮后窗口最小化",
+      "status": "PASS",
+      "detail": "iconic=True"
+    },
+    {
+      "group": "T07 锁定窗口的最小化/还原/关闭",
+      "check": "目标窗口最小化后锁球淡出",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "group": "T07 锁定窗口的最小化/还原/关闭",
+      "check": "最小化后 ShakeLock 仍响应",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "group": "T07 锁定窗口的最小化/还原/关闭",
+      "check": "窗口已还原可见",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "group": "T07 锁定窗口的最小化/还原/关闭",
+      "check": "T07 还原后点击前",
+      "status": "INFO",
+      "detail": "rect=(2300, 980, 3086, 1571) vis=(2311, 980, 3075, 1560) iconic=False fg=68750392 (locked=True player=False notes=False) work_center=(2463, 1484) btn_rect=(2353, 1448, 2573, 1520) btn_visible=True raw_hit=Button raw_is_btn=True enabled=True"
+    },
+    {
+      "group": "T07 锁定窗口的最小化/还原/关闭",
+      "check": "T07 还原后点击后",
+      "status": "INFO",
+      "detail": "work_count=1 fg=68750392"
+    },
+    {
+      "group": "T07 锁定窗口的最小化/还原/关闭",
+      "check": "还原后窗口内按钮可点击",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "group": "T07 锁定窗口的最小化/还原/关闭",
+      "check": "还原后再次靠近右边缘可唤出锁球",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "group": "T07 锁定窗口的最小化/还原/关闭",
+      "check": "还原后点击锁球可正确切换置顶状态",
+      "status": "PASS",
+      "detail": "topmost True -> False"
+    },
+    {
+      "group": "T07 锁定窗口的最小化/还原/关闭",
+      "check": "再次点击重新锁定以便测试关闭",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "group": "T07 锁定窗口的最小化/还原/关闭",
+      "check": "被锁定的窗口可直接关闭（无需先解锁）",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "group": "T07 锁定窗口的最小化/还原/关闭",
+      "check": "被锁窗口关闭后锁球淡出",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "group": "T07 锁定窗口的最小化/还原/关闭",
+      "check": "关闭被锁窗口后 ShakeLock 进程存活可响应",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "group": "T07 锁定窗口的最小化/还原/关闭",
+      "check": "关闭被锁窗口后其他窗口操作正常",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "group": "T08 全屏无边框视频（贴屏内侧锁球）",
+      "check": "全屏窗口属性",
+      "status": "INFO",
+      "detail": "rect=(0, 0, 3200, 2000) visible_rect=(0, 0, 3200, 2000) class=SLSimWindowClass title='Sim Fullscreen Video' ex=0x40000 style=0x96000000"
+    },
+    {
+      "group": "T08 全屏无边框视频（贴屏内侧锁球）",
+      "check": "全屏窗口覆盖整个屏幕",
+      "status": "PASS",
+      "detail": "rect=(0, 0, 3200, 2000)"
+    },
+    {
+      "group": "T08 全屏无边框视频（贴屏内侧锁球）",
+      "check": "全屏窗口右边缘可唤出锁球",
+      "status": "PASS",
+      "detail": "appear=16ms"
+    },
+    {
+      "group": "T08 全屏无边框视频（贴屏内侧锁球）",
+      "check": "全屏时锁球自动翻到屏幕右边缘内侧",
+      "status": "PASS",
+      "detail": "ball=(3112, 928, 3184, 1072) expected x=3112"
+    },
+    {
+      "group": "T08 全屏无边框视频（贴屏内侧锁球）",
+      "check": "全屏窗口可被锁定置顶",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "group": "T08 全屏无边框视频（贴屏内侧锁球）",
+      "check": "全屏锁定状态下点击底部播放按钮生效",
+      "status": "PASS",
+      "detail": "count=1"
+    },
+    {
+      "group": "T08 全屏无边框视频（贴屏内侧锁球）",
+      "check": "全屏点击播放后仍置顶且按钮文案更新",
+      "status": "PASS",
+      "detail": "text='▶ Playing'"
+    },
+    {
+      "group": "T08 全屏无边框视频（贴屏内侧锁球）",
+      "check": "全屏下离开右边缘锁球淡出",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "group": "T08 全屏无边框视频（贴屏内侧锁球）",
+      "check": "全屏下再次靠近右边缘锁球出现",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "group": "T08 全屏无边框视频（贴屏内侧锁球）",
+      "check": "全屏下再次点击锁球解除置顶",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "group": "T08 全屏无边框视频（贴屏内侧锁球）",
+      "check": "解除置顶后全屏播放按钮继续可用",
+      "status": "PASS",
+      "detail": "count=2"
+    },
+    {
+      "group": "T08 全屏无边框视频（贴屏内侧锁球）",
+      "check": "场景准备：模拟全屏游戏自身置顶",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "group": "T08 全屏无边框视频（贴屏内侧锁球）",
+      "check": "已置顶的全屏窗口上方仍能唤出锁球",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "group": "T08 全屏无边框视频（贴屏内侧锁球）",
+      "check": "对已置顶窗口点击锁球按实时状态解锁（不叠加置顶）",
+      "status": "PASS",
+      "detail": "topmost=False"
+    },
+    {
+      "group": "T08 全屏无边框视频（贴屏内侧锁球）",
+      "check": "全屏退出按钮可点击并退出全屏",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "group": "T08 全屏无边框视频（贴屏内侧锁球）",
+      "check": "退出全屏后锁球淡出",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "group": "T08 全屏无边框视频（贴屏内侧锁球）",
+      "check": "退出全屏后进程存活",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "group": "T09 过滤场景（小弹窗/工具窗/无标题浮层/截图界面）",
+      "check": "小弹窗矩形",
+      "status": "INFO",
+      "detail": "rect=(900, 1480, 1420, 1616) size=520x136"
+    },
+    {
+      "group": "T09 过滤场景（小弹窗/工具窗/无标题浮层/截图界面）",
+      "check": "小尺寸弹窗右边缘不出现锁球",
+      "status": "PASS",
+      "detail": "size=520x136"
+    },
+    {
+      "group": "T09 过滤场景（小弹窗/工具窗/无标题浮层/截图界面）",
+      "check": "工具窗属性",
+      "status": "INFO",
+      "detail": "rect=(1900, 1350, 2626, 1881) ex=0x180 toolwindow=True"
+    },
+    {
+      "group": "T09 过滤场景（小弹窗/工具窗/无标题浮层/截图界面）",
+      "check": "WS_EX_TOOLWINDOW 工具窗不出现锁球",
+      "status": "PASS",
+      "detail": "ex=0x180"
+    },
+    {
+      "group": "T09 过滤场景（小弹窗/工具窗/无标题浮层/截图界面）",
+      "check": "无标题浮层属性",
+      "status": "INFO",
+      "detail": "rect=(200, 1200, 1100, 1800) title='' class=SLSimWindowClass"
+    },
+    {
+      "group": "T09 过滤场景（小弹窗/工具窗/无标题浮层/截图界面）",
+      "check": "无标题且非全屏的浮层不出现锁球",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "group": "T09 过滤场景（小弹窗/工具窗/无标题浮层/截图界面）",
+      "check": "真实截图浮层",
+      "status": "INFO",
+      "detail": "class=XamlWindow title='截图工具覆盖' rect=(0, 0, 3200, 2000) fg_before=65826"
+    },
+    {
+      "group": "T09 过滤场景（小弹窗/工具窗/无标题浮层/截图界面）",
+      "check": "真实 Win+Shift+S 截图界面悬停右边缘不出现锁球",
+      "status": "PASS",
+      "detail": "class=XamlWindow"
+    },
+    {
+      "group": "T09 过滤场景（小弹窗/工具窗/无标题浮层/截图界面）",
+      "check": "在截图遮罩中部移动也不出现锁球",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "group": "T09 过滤场景（小弹窗/工具窗/无标题浮层/截图界面）",
+      "check": "截图浮层关闭",
+      "status": "INFO",
+      "detail": "fg=65826 class=Shell_TrayWnd"
+    },
+    {
+      "group": "T10 收尾综合检查",
+      "check": "全部场景结束后播放器按钮仍正常",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "group": "T10 收尾综合检查",
+      "check": "ShakeLock 进程未崩溃/未重启（PID 一致）",
+      "status": "PASS",
+      "detail": "pid=73580"
+    },
+    {
+      "group": "T10 收尾综合检查",
+      "check": "主消息循环未卡死（隐藏球窗口仍可响应 WM_NULL）",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "group": "T10 收尾综合检查",
+      "check": "全程未产生 ShakeLock.user-exit 标记",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "group": "T10 收尾综合检查",
+      "check": "托盘图标全程保持注册",
+      "status": "PASS",
+      "detail": "hr=0x00000000"
+    },
+    {
+      "group": "T10 收尾综合检查",
+      "check": "收尾时锁球处于隐藏状态",
+      "status": "PASS",
+      "detail": ""
+    }
+  ],
+  "notes": [
+    "说明：真实 Windows 锁屏(Win+L)需要用户凭据解锁，自动化未触发以免打断当前会话；已通过锁定态窗口交互、已置顶全屏窗口、全屏/最大化、任务栏/桌面/截图遮罩等场景模拟线上使用。"
+  ]
+}

@@ -49,7 +49,17 @@ func hoverLoop(stop <-chan struct{}) {
 			}
 			hit := windowFromPoint(pt)
 			if hit == ballHwnd {
-				// Cursor is over the ball: keep it visible and clickable.
+				// Cursor is over the ball: keep it visible and clickable, unless
+				// the target window disappeared (closed / hidden / minimized)
+				// underneath it. Then dismiss so no orphan capsule lingers.
+				if !isLockableWindow(lastTarget) {
+					if lastHot {
+						lastHot, lastHwnd = false, 0
+						lastTarget = 0
+						postMessage(ballHwnd, WM_APP_LEAVE, 0, 0)
+					}
+					continue
+				}
 				lastHot, lastHwnd = true, lastTarget
 				continue
 			}
