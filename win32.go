@@ -32,6 +32,7 @@ const (
 	WM_TIMER       = 0x0113
 	WM_MOUSEMOVE   = 0x0200
 	WM_LBUTTONDOWN = 0x0201
+	WM_LBUTTONUP   = 0x0202
 	WM_RBUTTONDOWN = 0x0204
 	WM_RBUTTONUP   = 0x0205
 	WM_MOUSELEAVE  = 0x02A3
@@ -218,6 +219,7 @@ var (
 	procGetCurrentThreadId     = k32.NewProc("GetCurrentThreadId")
 	procGetWindowThreadProcessId = user32.NewProc("GetWindowThreadProcessId")
 	procAttachThreadInput      = user32.NewProc("AttachThreadInput")
+	procGetAsyncKeyState       = user32.NewProc("GetAsyncKeyState")
 )
 
 func getLastError() uint32 {
@@ -462,6 +464,11 @@ func attachThreadInput(from, to uint32, attach bool) bool {
 	}
 	r, _, _ := procAttachThreadInput.Call(uintptr(from), uintptr(to), v)
 	return r != 0
+}
+
+func mouseButtonDown(vk uintptr) bool {
+	r, _, _ := procGetAsyncKeyState.Call(vk)
+	return uint16(r)&0x8000 != 0
 }
 
 func shellNotifyIcon(op uint32, data *NOTIFYICONDATAW) bool {

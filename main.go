@@ -49,6 +49,27 @@ func hoverLoop(stop <-chan struct{}) {
 			if !getCursorPos(&pt) {
 				continue
 			}
+			// Never summon or raise the capsule while a drag is in progress
+			// (desktop icons, files, window move/resize). A topmost capsule
+			// appearing mid-drag could become the drop target or interrupt the
+			// drag loop of Explorer or another app. Clicks on the capsule itself
+			// are exempt via its rectangle, so toggling the lock still works.
+			drag := mouseButtonDown(0x01) || mouseButtonDown(0x04) // VK_LBUTTON, VK_MBUTTON
+			if drag {
+				overBall := false
+				var br Rect
+				if getWindowRect(ballHwnd, &br) &&
+					pt.X >= br.Left && pt.X <= br.Right && pt.Y >= br.Top && pt.Y <= br.Bottom {
+					overBall = true
+				}
+				if !overBall {
+					if phase != phaseHidden {
+						lastHot, lastHwnd, lastTarget = false, 0, 0
+						postMessage(ballHwnd, WM_APP_LEAVE, 0, 0)
+					}
+					continue
+				}
+			}
 			hit := windowFromPoint(pt)
 			// If the capsule is visible but another window (e.g. the target just
 			// promoted to topmost) covers it, raise it back above them instead of
