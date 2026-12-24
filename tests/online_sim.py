@@ -380,7 +380,12 @@ if BALL:
 
 
 def ball_visible():
-    return bool(BALL) and bool(USER32.IsWindowVisible(BALL))
+    if not BALL or not USER32.IsWindowVisible(BALL):
+        return False
+    r = rect_of(BALL)
+    vx, vy = USER32.GetSystemMetrics(76), USER32.GetSystemMetrics(77)
+    vw, vh = USER32.GetSystemMetrics(78), USER32.GetSystemMetrics(79)
+    return r[2] > vx and r[0] < vx + vw and r[3] > vy and r[1] < vy + vh
 
 
 def mouse_input(flags, dx=0, dy=0, data=0):

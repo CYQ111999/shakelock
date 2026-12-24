@@ -52,7 +52,7 @@ func hoverLoop(stop <-chan struct{}) {
 			// If the capsule is visible but another window (e.g. the target just
 			// promoted to topmost) covers it, raise it back above them instead of
 			// letting the cursor fall through and make the capsule look vanished.
-			if hit != ballHwnd && isWindowVisible(ballHwnd) {
+			if hit != ballHwnd && phase != phaseHidden {
 				var br Rect
 				if getWindowRect(ballHwnd, &br) &&
 					pt.X >= br.Left && pt.X <= br.Right && pt.Y >= br.Top && pt.Y <= br.Bottom {
@@ -101,7 +101,7 @@ func hoverLoop(stop <-chan struct{}) {
 			// The capsule sits just outside the target's right edge. Crossing the
 			// small gap toward it can hit another window; keep the ball alive so it
 			// never fades out under the cursor before it can be clicked.
-			if !hot && isLockableWindow(lastTarget) && isWindowVisible(ballHwnd) {
+			if !hot && isLockableWindow(lastTarget) && phase != phaseHidden {
 				var br Rect
 				if getWindowRect(ballHwnd, &br) {
 					pad := int32(math.Round(24 * dpiScale))

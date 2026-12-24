@@ -207,21 +207,34 @@ func renderPixels(locked bool) {
 	}
 }
 
-func paintBall(alpha float64, x int32) {
+func paintBallAt(alpha float64, x, y int32) {
 	// Move and update layered content in one atomic UpdateLayeredWindow call.
 	// Mixing UpdateLayeredWindow (hdcDst=NULL, pptDst=NULL) with SetWindowPos
 	// lets DWM briefly composite an uninitialized black rect at the new position.
-	ptDst := Point{x, ballY}
+	ptDst := Point{x, y}
 	ptZero := Point{0, 0}
 	sz := Size{ballW, ballH}
 	ok := updateLayeredWindow(ballHwnd, 0, &ptDst, &sz, ballMemDC, &ptZero, byte(clamp(alpha*255, 0, 255)))
-	dbg("paint alpha=%.2f x=%d y=%d ok=%v err=%d", alpha, x, ballY, ok, getLastError())
+	dbg("paint alpha=%.2f x=%d y=%d ok=%v err=%d", alpha, x, y, ok, getLastError())
+}
+
+func paintBall(alpha float64, x int32) {
+	paintBallAt(alpha, x, ballY)
+}
+
+// parkBall keeps the layered window alive but completely off-screen and
+// transparent. Never calling ShowWindow(SW_HIDE)/SW_SHOWNA avoids the DWM
+// black-surface flash that can occur on some shows of a layered window.
+func parkBall() {
+	vx := getSystemMetrics(SM_XVIRTUALSCREEN)
+	vy := getSystemMetrics(SM_YVIRTUALSCREEN)
+	paintBallAt(0, vx-ballW-200, vy-ballH-200)
 }
 
 // raiseBall restores the capsule above the target after a z-order change and
 // keeps the lock icon in sync with the real topmost state.
 func raiseBall() {
-	if phase == phaseHidden || !isWindowVisible(ballHwnd) {
+	if phase == phaseHidden {
 		return
 	}
 	if targetHwnd != 0 && isWindow(targetHwnd) {
@@ -299,10 +312,9 @@ func showBallForTarget(hwnd syscall.Handle) {
 
 	dbg("show target=%v locked=%v x=%d y=%d", hwnd, ballLocked, ballX, ballY)
 	renderPixels(ballLocked)
-	// Paint the fully transparent first frame before showing the layered window;
-	// showing an uninitialized layered window flashes a black rectangle.
+	// Move the already-visible layered window back on-screen with a fully
+	// transparent first frame; no ShowWindow call, so no black surface flash.
 	paintBall(0, ballX+slidePx)
-	showWindow(ballHwnd, SW_SHOWNA)
 	phase = phaseIn
 	phaseStart = now
 	setTimer(ballHwnd, animTimerID, 30)
@@ -351,7 +363,7 @@ func tickAnim() {
 		e := easeInCubic(p)
 		paintBall(1-e, ballX+int32(e*float64(slidePx)))
 		if p >= 1 {
-			showWindow(ballHwnd, SW_HIDE)
+			parkBall()
 			phase = phaseHidden
 			killTimer(ballHwnd, animTimerID)
 		}
@@ -486,9 +498,11 @@ func initBall(instance syscall.Handle, wndProc uintptr) bool {
 		return false
 	}
 	renderPixels(false)
-	// Initialize layered content to fully transparent while hidden, so the
-	// first SW_SHOWNA never paints an uninitialized black rectangle.
-	paintBall(0, 0)
+	// Show once at an off-screen, fully transparent position and keep the
+	// window visible for its whole lifetime; alpha and position are the only
+	// things that ever change. This eliminates ShowWindow-driven black flashes.
+	parkBall()
+	showWindow(ballHwnd, SW_SHOWNA)
 	return true
 }
 
