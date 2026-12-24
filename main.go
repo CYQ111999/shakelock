@@ -17,9 +17,10 @@ const (
 )
 
 const (
-	WM_APP_HOVER = WM_APP + 4
-	WM_APP_LEAVE = WM_APP + 5
-	trayUID      = 1
+	WM_APP_HOVER     = WM_APP + 4
+	WM_APP_LEAVE     = WM_APP + 5
+	WM_APP_RETOPMOST = WM_APP + 6
+	trayUID          = 1
 )
 
 var (
@@ -48,6 +49,17 @@ func hoverLoop(stop <-chan struct{}) {
 				continue
 			}
 			hit := windowFromPoint(pt)
+			// If the capsule is visible but another window (e.g. the target just
+			// promoted to topmost) covers it, raise it back above them instead of
+			// letting the cursor fall through and make the capsule look vanished.
+			if hit != ballHwnd && isWindowVisible(ballHwnd) {
+				var br Rect
+				if getWindowRect(ballHwnd, &br) &&
+					pt.X >= br.Left && pt.X <= br.Right && pt.Y >= br.Top && pt.Y <= br.Bottom {
+					postMessage(ballHwnd, WM_APP_RETOPMOST, 0, 0)
+					continue
+				}
+			}
 			if hit == ballHwnd {
 				// Cursor is over the ball: keep it visible and clickable, unless
 				// the target window disappeared (closed / hidden / minimized)
@@ -142,6 +154,9 @@ func wndProc(hwnd syscall.Handle, msg uint32, wParam, lParam uintptr) uintptr {
 	case WM_APP_LEAVE:
 		dbg("msg LEAVE")
 		onHoverLeave()
+		return 0
+	case WM_APP_RETOPMOST:
+		raiseBall()
 		return 0
 	case WM_APP_EXIT:
 		dbg("msg EXIT")

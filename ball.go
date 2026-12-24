@@ -208,12 +208,32 @@ func renderPixels(locked bool) {
 }
 
 func paintBall(alpha float64, x int32) {
-	setWindowPos(ballHwnd, HWND_TOPMOST, x, ballY, SWP_NOSIZE|SWP_NOACTIVATE)
-	// hdcDst=NULL, pptDst=NULL: SetWindowPos owns position; avoids GetDC(0) which can block on fullscreen D3D windows.
+	// Update layered content before moving: hdcDst=NULL, pptDst=NULL uses the
+	// current window position, and moving afterwards avoids flashing stale
+	// pixels (or an uninitialized black rect) at the new position.
 	ptZero := Point{0, 0}
 	sz := Size{ballW, ballH}
 	ok := updateLayeredWindow(ballHwnd, 0, nil, &sz, ballMemDC, &ptZero, byte(clamp(alpha*255, 0, 255)))
+	setWindowPos(ballHwnd, HWND_TOPMOST, x, ballY, SWP_NOSIZE|SWP_NOACTIVATE)
 	dbg("paint alpha=%.2f x=%d y=%d ok=%v err=%d", alpha, x, ballY, ok, getLastError())
+}
+
+// raiseBall restores the capsule above the target after a z-order change and
+// keeps the lock icon in sync with the real topmost state.
+func raiseBall() {
+	if phase == phaseHidden || !isWindowVisible(ballHwnd) {
+		return
+	}
+	if targetHwnd != 0 && isWindow(targetHwnd) {
+		live := isTopmost(targetHwnd)
+		if live != ballLocked {
+			ballLocked = live
+			renderPixels(ballLocked)
+			paintBall(currentAlpha(time.Now().UnixMilli()), ballX)
+			return
+		}
+	}
+	setWindowPos(ballHwnd, HWND_TOPMOST, 0, 0, SWP_NOMOVE|SWP_NOSIZE|SWP_NOACTIVATE)
 }
 
 func currentAlpha(now int64) float64 {
@@ -279,11 +299,13 @@ func showBallForTarget(hwnd syscall.Handle) {
 
 	dbg("show target=%v locked=%v x=%d y=%d", hwnd, ballLocked, ballX, ballY)
 	renderPixels(ballLocked)
+	// Paint the fully transparent first frame before showing the layered window;
+	// showing an uninitialized layered window flashes a black rectangle.
+	paintBall(0, ballX+slidePx)
 	showWindow(ballHwnd, SW_SHOWNA)
 	phase = phaseIn
 	phaseStart = now
 	setTimer(ballHwnd, animTimerID, 30)
-	paintBall(0, ballX+slidePx)
 }
 
 func hideBall() {
@@ -357,8 +379,31 @@ func queueTopmost(hwnd syscall.Handle, on bool) {
 				insert := HWND_NOTOPMOST
 				if req.on {
 					insert = HWND_TOPMOST
+					// Windows silently ignores HWND_TOPMOST from a background
+					// process when the target is not foreground. The user just
+					// clicked the capsule for this window, so activating it is
+					// expected and makes the pin actually stick.
+					if !isTopmost(req.hwnd) {
+						setForegroundWindow(req.hwnd)
+						if !isTopmost(req.hwnd) {
+							fg := getForegroundWindow()
+							if fg != 0 && fg != req.hwnd {
+								fgTid := getWindowThreadProcessId(fg)
+								myTid := getCurrentThreadId()
+								if fgTid != 0 && myTid != fgTid && attachThreadInput(myTid, fgTid, true) {
+									setForegroundWindow(req.hwnd)
+									attachThreadInput(myTid, fgTid, false)
+								}
+							}
+						}
+					}
 				}
-				setWindowPos(req.hwnd, insert, 0, 0, SWP_NOMOVE|SWP_NOSIZE|SWP_NOACTIVATE)
+				ok := setWindowPos(req.hwnd, insert, 0, 0, SWP_NOMOVE|SWP_NOSIZE|SWP_NOACTIVATE)
+				dbg("topmost worker hwnd=%v on=%v ok=%v err=%d topmost=%v",
+					req.hwnd, req.on, ok, getLastError(), isTopmost(req.hwnd))
+				// Promoting the target to TOPMOST can place it above the capsule;
+				// raise the capsule back on the UI thread once the z-order settles.
+				postMessage(ballHwnd, WM_APP_RETOPMOST, 0, 0)
 			}
 		}()
 	})
@@ -441,6 +486,9 @@ func initBall(instance syscall.Handle, wndProc uintptr) bool {
 		return false
 	}
 	renderPixels(false)
+	// Initialize layered content to fully transparent while hidden, so the
+	// first SW_SHOWNA never paints an uninitialized black rectangle.
+	paintBall(0, 0)
 	return true
 }
 

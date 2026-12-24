@@ -215,6 +215,9 @@ var (
 	procShellNotifyIconW       = shell32.NewProc("Shell_NotifyIconW")
 	procCreateMutexW           = k32.NewProc("CreateMutexW")
 	procCloseHandle            = k32.NewProc("CloseHandle")
+	procGetCurrentThreadId     = k32.NewProc("GetCurrentThreadId")
+	procGetWindowThreadProcessId = user32.NewProc("GetWindowThreadProcessId")
+	procAttachThreadInput      = user32.NewProc("AttachThreadInput")
 )
 
 func getLastError() uint32 {
@@ -439,6 +442,25 @@ func setCursor(cursor syscall.Handle) syscall.Handle {
 
 func setForegroundWindow(hwnd syscall.Handle) bool {
 	r, _, _ := procSetForegroundWindow.Call(uintptr(hwnd))
+	return r != 0
+}
+
+func getCurrentThreadId() uint32 {
+	r, _, _ := procGetCurrentThreadId.Call()
+	return uint32(r)
+}
+
+func getWindowThreadProcessId(hwnd syscall.Handle) uint32 {
+	r, _, _ := procGetWindowThreadProcessId.Call(uintptr(hwnd), 0)
+	return uint32(r)
+}
+
+func attachThreadInput(from, to uint32, attach bool) bool {
+	v := uintptr(0)
+	if attach {
+		v = 1
+	}
+	r, _, _ := procAttachThreadInput.Call(uintptr(from), uintptr(to), v)
 	return r != 0
 }
 
