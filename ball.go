@@ -208,13 +208,13 @@ func renderPixels(locked bool) {
 }
 
 func paintBall(alpha float64, x int32) {
-	// Update layered content before moving: hdcDst=NULL, pptDst=NULL uses the
-	// current window position, and moving afterwards avoids flashing stale
-	// pixels (or an uninitialized black rect) at the new position.
+	// Move and update layered content in one atomic UpdateLayeredWindow call.
+	// Mixing UpdateLayeredWindow (hdcDst=NULL, pptDst=NULL) with SetWindowPos
+	// lets DWM briefly composite an uninitialized black rect at the new position.
+	ptDst := Point{x, ballY}
 	ptZero := Point{0, 0}
 	sz := Size{ballW, ballH}
-	ok := updateLayeredWindow(ballHwnd, 0, nil, &sz, ballMemDC, &ptZero, byte(clamp(alpha*255, 0, 255)))
-	setWindowPos(ballHwnd, HWND_TOPMOST, x, ballY, SWP_NOSIZE|SWP_NOACTIVATE)
+	ok := updateLayeredWindow(ballHwnd, 0, &ptDst, &sz, ballMemDC, &ptZero, byte(clamp(alpha*255, 0, 255)))
 	dbg("paint alpha=%.2f x=%d y=%d ok=%v err=%d", alpha, x, ballY, ok, getLastError())
 }
 
